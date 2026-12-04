@@ -1,20 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { AdminExpert, AdminFeedback, AdminOffer } from "./types";
 
-type Tab = "Overview" | "Orders" | "Services" | "Customers";
-
-const tabs: Tab[] = ["Overview", "Orders", "Services", "Customers"];
-const icons = ["▦", "▤", "◇", "♙"];
+type Tab = "Overview" | "Services" | "Expert details" | "Expert feedback";
+const tabs: Tab[] = ["Overview", "Services", "Expert details", "Expert feedback"];
+const icons = ["▦", "◇", "♙", "✉"];
 const today = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "long",
   year: "numeric",
   timeZone: "Africa/Dar_es_Salaam",
 }).format(new Date());
+const formatTzs = (amount: number) => new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(amount);
+const formatDate = (value: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(value));
 
-export default function AdminPage({ adminEmail }: { adminEmail: string }) {
+function normalizeOffers(value: unknown): AdminOffer[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    if (!entry || typeof entry !== "object") return [];
+    const item = entry as { name?: unknown; price?: unknown; within?: unknown };
+    const name = typeof item.name === "string" ? item.name.trim() : "";
+    const price = Number(item.price);
+    const within = typeof item.within === "string" ? item.within.trim() : "";
+    return name && Number.isFinite(price) && price > 0 ? [{ name, price, within }] : [];
+  });
+}
+
+export default function AdminDashboard({ adminEmail, experts, feedback, dataError }: {
+  adminEmail: string;
+  experts: AdminExpert[];
+  feedback: AdminFeedback[];
+  dataError: string;
+}) {
   const [tab, setTab] = useState<Tab>("Overview");
+  const [search, setSearch] = useState("");
+
+  const services = useMemo(() => experts.flatMap((expert) => normalizeOffers(expert.offered_services).map((offer) => ({ expert, offer }))), [experts]);
+  const teaching = useMemo(() => experts.flatMap((expert) => normalizeOffers(expert.teaching_services).map((offer) => ({ expert, offer }))), [experts]);
+  const query = search.trim().toLocaleLowerCase();
+  const filteredExperts = experts.filter((expert) => `${expert.full_name} ${expert.email || ""} ${expert.phone}`.toLocaleLowerCase().includes(query));
+  const filteredServices = services.filter(({ expert, offer }) => `${offer.name} ${expert.full_name} ${expert.email || ""}`.toLocaleLowerCase().includes(query));
+  const filteredTeaching = teaching.filter(({ expert, offer }) => `${offer.name} ${expert.full_name} ${expert.email || ""}`.toLocaleLowerCase().includes(query));
+
+  const serviceTable = (heading: string, entries: typeof services, emptyText: string) => (
+    <section className="admin-panel admin-table-panel">
+      <div className="admin-panel-head"><div><h2>{heading}</h2><p>{entries.length} published offer{entries.length === 1 ? "" : "s"}</p></div></div>
+      {entries.length ? <div className="admin-data-table-wrap"><table className="admin-data-table"><thead><tr><th>Service</th><th>Expert</th><th>Price</th><th>Within</th></tr></thead><tbody>{entries.map(({ expert, offer }, index) => <tr key={`${expert.user_id}-${offer.name}-${index}`}><td>{offer.name}</td><td><strong>{expert.full_name}</strong><small>{expert.email || "Email not available"}</small></td><td className="admin-price-cell">{formatTzs(offer.price)}</td><td>{offer.within || "Not set"}</td></tr>)}</tbody></table></div> : <p className="admin-empty">{emptyText}</p>}
+    </section>
+  );
 
   return (
     <main className="admin-shell">
@@ -22,52 +56,48 @@ export default function AdminPage({ adminEmail }: { adminEmail: string }) {
         <a className="admin-brand" href="/"><span className="brand-mark">K</span><span>KALO <b>ADMIN</b></span></a>
         <div className="admin-side-label">WORKSPACE</div>
         <nav className="admin-nav" aria-label="Admin navigation">
-          {tabs.map((item, index) => (
-            <button key={item} className={tab === item ? "selected" : ""} onClick={() => setTab(item)}>
-              <span>{icons[index]}</span>{item}
-            </button>
-          ))}
+          {tabs.map((item, index) => <button key={item} type="button" className={tab === item ? "selected" : ""} onClick={() => { setTab(item); setSearch(""); }}><span>{icons[index]}</span>{item}</button>)}
         </nav>
-        <div className="admin-sidebar-bottom">
-          <div className="admin-avatar">A</div><div><strong>{adminEmail}</strong><span>Administrator</span></div>
-        </div>
+        <div className="admin-sidebar-bottom"><div className="admin-avatar">A</div><div><strong>{adminEmail}</strong><span>Administrator</span></div></div>
       </aside>
 
       <section className="admin-main">
-        <header className="admin-topbar">
-          <div><span className="admin-breadcrumb">Workspace /</span> <strong>{tab}</strong></div>
-          <a href="/" className="admin-view-site">View marketplace ↗</a>
-        </header>
+        <header className="admin-topbar"><div><span className="admin-breadcrumb">Workspace /</span> <strong>{tab}</strong></div><a href="/" className="admin-view-site">View marketplace ↗</a></header>
         <div className="admin-content">
-          <div className="admin-heading">
-            <div><div className="admin-eyebrow">KALO ONLINE EXPERTS</div><h1>{tab === "Overview" ? "Good day, Admin" : tab}</h1><p>{tab === "Overview" ? "Live marketplace reporting will appear here when connected." : `Manage marketplace ${tab.toLowerCase()} here.`}</p></div>
-            <span className="admin-date">{today}</span>
-          </div>
+          <div className="admin-heading"><div><div className="admin-eyebrow">KALO ONLINE EXPERTS</div><h1>{tab === "Overview" ? "Good day, Admin" : tab}</h1><p>{tab === "Overview" ? "Live overview of registered experts, their offers, and feedback." : `Review ${tab.toLowerCase()} from the live expert directory.`}</p></div><span className="admin-date">{today}</span></div>
+          {dataError && <div className="admin-data-error" role="alert"><strong>Some live data could not be loaded.</strong><span>{dataError}</span><small>Check that the admin workspace migration has been run in Supabase.</small></div>}
 
           {tab === "Overview" && <>
             <div className="admin-stats">
-              <article><span className="stat-icon green">▤</span><span className="stat-label">Total orders</span><strong>—</strong><small>Live order data unavailable</small></article>
-              <article><span className="stat-icon amber">◷</span><span className="stat-label">Pending orders</span><strong>—</strong><small>Live order data unavailable</small></article>
-              <article><span className="stat-icon blue">♙</span><span className="stat-label">Customers</span><strong>—</strong><small>Live customer data unavailable</small></article>
-              <article><span className="stat-icon violet">↗</span><span className="stat-label">Revenue</span><strong>—</strong><small>Live payment data unavailable</small></article>
-            </div>
-            <div className="admin-panel">
-              <div className="admin-panel-head"><div><h2>Recent orders</h2><p>Latest customer requests will appear here when order data is connected.</p></div><button className="admin-outline-btn" onClick={() => setTab("Orders")}>View orders →</button></div>
-              <p className="admin-empty">No live order data is connected. No sample orders are shown.</p>
+              <article><span className="stat-icon green">♙</span><span className="stat-label">Number of experts</span><strong>{experts.length}</strong><small>Registered expert accounts</small></article>
+              <article><span className="stat-icon amber">◇</span><span className="stat-label">Services</span><strong>{services.length}</strong><small>Published service offers</small></article>
+              <article><span className="stat-icon blue">▤</span><span className="stat-label">Teaching services</span><strong>{teaching.length}</strong><small>Published teaching offers</small></article>
+              <article><span className="stat-icon violet">✉</span><span className="stat-label">Expert feedback</span><strong>{feedback.length}</strong><small>Messages sent to KALO admin</small></article>
             </div>
             <div className="admin-bottom-grid">
-              <div className="admin-panel"><div className="admin-panel-head"><div><h2>Popular services</h2><p>Service activity will appear when live order data is connected.</p></div></div><p className="admin-empty">No live service activity is available.</p></div>
-              <div className="admin-panel admin-notice"><span className="notice-icon">i</span><h2>Live data setup</h2><p>This dashboard currently has no connected order, service catalogue, customer, or payment reporting data. It will not display sample records or made-up totals.</p></div>
+              <div className="admin-panel"><div className="admin-panel-head"><div><h2>Expert directory</h2><p>{experts.length} experts · {services.length + teaching.length} total offers</p></div><button className="admin-outline-btn" type="button" onClick={() => setTab("Expert details")}>View expert details →</button></div><p className="admin-empty">Use Expert details to review phone numbers and email addresses, or Services to compare each offer and price.</p></div>
+              <div className="admin-panel admin-notice"><span className="notice-icon">✉</span><h2>Expert feedback</h2><p>{feedback.length ? `${feedback.length} message${feedback.length === 1 ? "" : "s"} received from experts.` : "No expert messages have been received yet."}</p><button className="admin-outline-btn" type="button" onClick={() => setTab("Expert feedback")}>Review messages →</button></div>
             </div>
           </>}
 
-          {tab === "Orders" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Orders</h2><p>Order records will appear here when connected.</p></div></div><p className="admin-empty">No live order data is connected. No sample orders are shown.</p></div>}
+          {tab === "Services" && <>
+            <div className="admin-filter-row"><label htmlFor="admin-service-search">Search services or expert</label><input id="admin-service-search" className="admin-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, service, email…" /></div>
+            {serviceTable("Services and prices", filteredServices, "No service offers match this search.")}
+            {serviceTable("Teaching services and prices", filteredTeaching, "No teaching offers match this search.")}
+          </>}
 
-          {tab === "Services" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Service catalogue</h2><p>Live expert service offers will appear here when connected.</p></div></div><p className="admin-empty">No live service catalogue data is connected. No example services are shown.</p></div>}
+          {tab === "Expert details" && <>
+            <div className="admin-filter-row"><label htmlFor="admin-expert-search">Search expert details</label><input id="admin-expert-search" className="admin-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, email or phone…" /></div>
+            <div className="admin-panel admin-table-panel"><div className="admin-panel-head"><div><h2>Expert details</h2><p>{filteredExperts.length} of {experts.length} experts</p></div></div>
+              {filteredExperts.length ? <div className="admin-data-table-wrap"><table className="admin-data-table"><thead><tr><th>Name</th><th>Phone number</th><th>Email address</th><th>Offers</th></tr></thead><tbody>{filteredExperts.map((expert) => <tr key={expert.user_id}><td><strong>{expert.full_name || "KALO Expert"}</strong></td><td>{expert.phone || "Not provided"}</td><td>{expert.email || "Not provided"}</td><td>{normalizeOffers(expert.offered_services).length + normalizeOffers(expert.teaching_services).length}</td></tr>)}</tbody></table></div> : <p className="admin-empty">No expert details match this search.</p>}
+            </div>
+          </>}
 
-          {tab === "Customers" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Customers</h2><p>Registered customer records will appear here when connected.</p></div></div><p className="admin-empty">No live customer data is connected. No placeholder customers are shown.</p></div>}
+          {tab === "Expert feedback" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Messages to KALO admin</h2><p>{feedback.length} message{feedback.length === 1 ? "" : "s"} from experts</p></div></div>
+            {feedback.length ? <div className="admin-feedback-list">{feedback.map((item) => <article className="admin-feedback-card" key={item.id}><div className="admin-feedback-meta"><div><strong>{item.expert_name}</strong><a href={`mailto:${item.expert_email || ""}`}>{item.expert_email || "Email not available"}</a></div><time dateTime={item.created_at}>{formatDate(item.created_at)}</time></div><p>{item.message}</p></article>)}</div> : <p className="admin-empty">No expert feedback has been received yet.</p>}
+          </div>}
 
-          <footer className="admin-footer">© {new Date().getFullYear()} KALO ONLINE EXPERTS · Admin workspace <span>Live data source not connected</span></footer>
+          <footer className="admin-footer">© {new Date().getFullYear()} KALO ONLINE EXPERTS · Admin workspace <span>{dataError ? "Check Supabase admin setup" : "Live expert data connected"}</span></footer>
         </div>
       </section>
     </main>

@@ -13,7 +13,7 @@ type ExpertProfile = {
   offeredServices: CatalogItem[];
   teachingServices: CatalogItem[];
 };
-type AdminMessage = { text: string; date: string };
+type AdminMessage = { id: string; message: string; created_at: string };
 
 const emptyProfile: ExpertProfile = { name: "KALO Expert", email: "", phone: "", skills: [], services: [], offeredServices: [], teachingServices: [] };
 const money = (amount: number) => new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(amount);
@@ -39,6 +39,7 @@ export default function ExpertDashboardPage() {
   const [teachingWithin, setTeachingWithin] = useState("");
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<AdminMessage[]>([]);
+  const [sendingMessage, setSendingMessage] = useState(false);
   const [notice, setNotice] = useState("");
   const [activeSection, setActiveSection] = useState("Overview");
 
@@ -77,6 +78,8 @@ export default function ExpertDashboardPage() {
             const { error: syncError } = await supabase.from("expert_profiles").upsert({ user_id: user.id, full_name: next.name, phone: next.phone, skills: next.skills, offered_services: next.offeredServices, teaching_services: next.teachingServices, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
             if (syncError && active) setNotice("Your older profile is still saved on this device, but could not yet sync to the shared directory.");
           }
+          const { data: feedbackRows, error: feedbackError } = await supabase.from("expert_feedback").select("id,message,created_at").eq("expert_id", user.id).order("created_at", { ascending: false });
+          if (!feedbackError && active && Array.isArray(feedbackRows)) setMessages(feedbackRows as AdminMessage[]);
         }
       } catch {
         if (active) setNotice("We couldn't load your account details. Please refresh the page.");
@@ -89,8 +92,6 @@ export default function ExpertDashboardPage() {
       setProfile(next);
       setSkills(next.skills.join(", "));
     }
-    const savedMessages = sessionStorage.getItem("kalo-expert-messages");
-    if (savedMessages) setMessages(JSON.parse(savedMessages) as AdminMessage[]);
     return () => { active = false; };
   }, []);
 
@@ -158,17 +159,35 @@ export default function ExpertDashboardPage() {
     return true;
   };
 
-  const sendMessage = (event: FormEvent<HTMLFormElement>) => {
+  const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!message.trim()) return;
-    const next = [{ text: message.trim(), date: new Date().toLocaleString("en-TZ", { dateStyle: "medium", timeStyle: "short" }) }, ...messages];
-    setMessages(next); sessionStorage.setItem("kalo-expert-messages", JSON.stringify(next)); setMessage(""); setNotice("Your message has been sent to KALO admin.");
+    const text = message.trim();
+    if (!text || sendingMessage) return;
+    setSendingMessage(true);
+    setNotice("Sending your message to KALO admin…");
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Please sign in to send expert feedback.");
+      const { data, error: insertError } = await supabase.from("expert_feedback").insert({ expert_id: user.id, message: text }).select("id,message,created_at").single();
+      if (insertError) throw insertError;
+      setMessages((current) => [data as AdminMessage, ...current]);
+      setMessage("");
+      setNotice("Your message has been sent to KALO admin.");
+    } catch (cause) {
+      const reason = cause && typeof cause === "object" && "message" in cause && typeof cause.message === "string" ? cause.message : "Unknown database or connection error";
+      setNotice(`NOT SENT: Supabase says: ${reason}. Your message is still in the box; please try again.`);
+    } finally {
+      setSendingMessage(false);
+    }
   };
 
   const signOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
     sessionStorage.removeItem("kalo-expert-profile");
+    sessionStorage.removeItem("kalo-expert-messages");
     window.location.href = "/expert-login";
   };
 
@@ -206,7 +225,7 @@ export default function ExpertDashboardPage() {
 
           {activeSection === "Clients attended" && <section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">CLIENT HISTORY</span><h2>Clients attended</h2><p className="expert-muted">Your completed and active client assignments will appear here.</p></div><span className="expert-panel-pill">0 clients</span></div><div className="expert-empty-state"><span className="empty-client-icon">♙</span><strong>No clients attended yet</strong><p>Publish your skills and priced offers so KALO can match you with suitable customer requests.</p><button className="expert-yellow-btn" type="button" onClick={() => setActiveSection("My services")}>Add my offers →</button></div></section>}
           {activeSection === "Orders / Client Requests" && <section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">INCOMING WORK</span><h2>Orders / Client Requests</h2><p className="expert-muted">Review new customer requests for your services here.</p></div><span className="expert-panel-pill">Incoming</span></div><div className="expert-empty-state"><span className="empty-client-icon">▤</span><strong>No incoming requests yet</strong><p>This section is ready for client orders. Customer requests are not connected to the expert dashboard yet, so no live orders are shown.</p></div></section>}
-          {activeSection === "Message KALO admin" && <section className="expert-dashboard-grid expert-message-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">DIRECT SUPPORT</span><h2>Message KALO admin</h2><p className="expert-muted">Ask about assignments, pricing, payments, or account support.</p></div></div><form className="expert-message-form" onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message to KALO admin..." rows={6} required /><button className="expert-yellow-btn" type="submit">Send message ↗</button></form></section><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">MESSAGE HISTORY</span><h2>Previous messages</h2></div></div>{messages.length ? <div className="expert-message-list">{messages.map((item, index) => <article key={`${item.date}-${index}`}><span>{item.date}</span><p>{item.text}</p></article>)}</div> : <div className="expert-small-empty">No messages yet. KALO admin is here to help.</div>}</section></section>}
+          {activeSection === "Message KALO admin" && <section className="expert-dashboard-grid expert-message-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">DIRECT SUPPORT</span><h2>Message KALO admin</h2><p className="expert-muted">Ask about assignments, pricing, payments, or account support.</p></div></div><form className="expert-message-form" onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message to KALO admin..." rows={6} required /><button className="expert-yellow-btn" type="submit" disabled={sendingMessage}>{sendingMessage ? "Sending…" : "Send message ↗"}</button></form></section><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">MESSAGE HISTORY</span><h2>Previous messages</h2></div></div>{messages.length ? <div className="expert-message-list">{messages.map((item) => <article key={item.id}><span>{new Date(item.created_at).toLocaleString("en-TZ", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dar_es_Salaam" })}</span><p>{item.message}</p></article>)}</div> : <div className="expert-small-empty">No messages yet. KALO admin is here to help.</div>}</section></section>}
         </div>
       </section>
     </main>

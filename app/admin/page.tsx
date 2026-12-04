@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import AdminDashboard from "./AdminDashboard";
+import type { AdminExpert, AdminFeedback } from "./types";
 import { createClient } from "../../lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -27,5 +28,13 @@ export default async function AdminPage() {
     redirect("/expert-login?error=admin_required");
   }
 
-  return <AdminDashboard adminEmail={user.email ?? "Administrator"} />;
+  const [expertsResult, feedbackResult] = await Promise.all([
+    supabase.rpc("get_admin_expert_directory"),
+    supabase.rpc("get_admin_expert_feedback"),
+  ]);
+  const experts = Array.isArray(expertsResult.data) ? expertsResult.data as unknown as AdminExpert[] : [];
+  const feedback = Array.isArray(feedbackResult.data) ? feedbackResult.data as unknown as AdminFeedback[] : [];
+  const dataError = [expertsResult.error?.message, feedbackResult.error?.message].filter(Boolean).join(" · ");
+
+  return <AdminDashboard adminEmail={user.email ?? "Administrator"} experts={experts} feedback={feedback} dataError={dataError} />;
 }
