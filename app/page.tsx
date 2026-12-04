@@ -40,9 +40,9 @@ export default function Home() {
       </div>
 
       <header className="container nav">
-        <a className="brand" href="#" aria-label="Hello Online Marketplace home">
-          <span className="brand-mark">H</span>
-          <span>HELLO <span style={{ color: "var(--green)" }}>ONLINE</span></span>
+        <a className="brand" href="#" aria-label="KALO ONLINE EXPERTS home">
+          <span className="brand-mark">K</span>
+          <span>KALO <span style={{ color: "var(--green)" }}>ONLINE</span></span>
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#services">Services</a>
@@ -144,7 +144,7 @@ export default function Home() {
           <div className="cta-panel" id="ordering">
             <div>
               <h2>Useful services. One convenient place.</h2>
-              <p>HELLO ONLINE MARKETPLACE is being prepared for customers in Tanzania.<br />Online ordering and payments will be enabled in the next development stage.</p>
+              <p>KALO ONLINE EXPERTS is being prepared for customers in Tanzania.<br />Online ordering and payments will be enabled in the next development stage.</p>
             </div>
             <a className="secondary-btn" href="#services">Browse services ↗</a>
           </div>
@@ -155,12 +155,12 @@ export default function Home() {
         <div className="container">
           <div className="footer-main">
             <div className="footer-brand">
-              <a className="brand" href="#"><span className="brand-mark">H</span><span>HELLO ONLINE</span></a>
+              <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO ONLINE</span></a>
               <p>Your Needs. Our Services. One Marketplace. A convenient destination for practical online services in Tanzania.</p>
             </div>
             <div className="footer-links"><a href="#services">Services</a><a href="#how-it-works">How it works</a><a href="#about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
           </div>
-          <div className="footer-bottom">© {new Date().getFullYear()} HELLO ONLINE MARKETPLACE. All rights reserved.</div>
+          <div className="footer-bottom">© {new Date().getFullYear()} KALO ONLINE EXPERTS. All rights reserved.</div>
         </div>
       </footer>
     </main>

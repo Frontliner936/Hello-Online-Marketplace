@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HELLO ONLINE MARKETPLACE | Your Needs. Our Services.",
+  title: "KALO ONLINE EXPERTS | Your Needs. Our Services.",
   description:
     "A convenient place to request CV writing, cover letters, document services, design and other practical assistance in Tanzania.",
 };

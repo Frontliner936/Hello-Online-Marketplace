@@ -42,7 +42,7 @@ export default function AdminPage() {
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
-        <a className="admin-brand" href="/"><span className="brand-mark">H</span><span>HELLO <b>ADMIN</b></span></a>
+        <a className="admin-brand" href="/"><span className="brand-mark">K</span><span>KALO <b>ADMIN</b></span></a>
         <div className="admin-side-label">WORKSPACE</div>
         <nav className="admin-nav" aria-label="Admin navigation">
           {(["Overview", "Orders", "Services", "Customers"] as Tab[]).map((item, index) => (
@@ -64,7 +64,7 @@ export default function AdminPage() {
         </header>
         <div className="admin-content">
           <div className="admin-heading">
-            <div><div className="admin-eyebrow">HELLO ONLINE MARKETPLACE</div><h1>{tab === "Overview" ? "Good day, Admin" : tab}</h1><p>{tab === "Overview" ? "Here’s what’s happening with your marketplace." : `Manage your marketplace ${tab.toLowerCase()} in one place.`}</p></div>
+            <div><div className="admin-eyebrow">KALO ONLINE EXPERTS</div><h1>{tab === "Overview" ? "Good day, Admin" : tab}</h1><p>{tab === "Overview" ? "Here’s what’s happening with your marketplace." : `Manage your marketplace ${tab.toLowerCase()} in one place.`}</p></div>
             <span className="admin-date">04 December 2026</span>
           </div>
 
@@ -90,7 +90,7 @@ export default function AdminPage() {
           {tab === "Services" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Service catalogue</h2><p>Current marketplace service examples and pricing.</p></div><span className="admin-count">{services.length} services</span></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Service</th><th>Category</th><th>Price</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.name}><td><strong>{service.name}</strong></td><td>{service.category}</td><td>{service.price}</td><td><span className="status-pill completed">{service.availability}</span></td></tr>)}</tbody></table></div><p className="admin-footnote">Service editing and saving will be enabled when the database is connected.</p></div>}
 
           {tab === "Customers" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Customers</h2><p>Example customer directory.</p></div><span className="admin-count">{customers.length} shown</span></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Customer</th><th>Email</th><th>Orders</th><th>Joined</th></tr></thead><tbody>{customers.map((customer) => <tr key={customer.email}><td><strong>{customer.name}</strong></td><td>{customer.email}</td><td>{customer.orders}</td><td>{customer.joined}</td></tr>)}</tbody></table></div><p className="admin-footnote">These are placeholder records, not real registered users.</p></div>}
-          <footer className="admin-footer">© 2026 HELLO ONLINE MARKETPLACE · Admin workspace <span>Demo interface · Not connected to live data</span></footer>
+          <footer className="admin-footer">© 2026 KALO ONLINE EXPERTS · Admin workspace <span>Demo interface · Not connected to live data</span></footer>
         </div>
       </section>
     </main>
