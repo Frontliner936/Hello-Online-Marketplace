@@ -1,7 +1,5 @@
 # KALO ONLINE EXPERTS
 
-**Tagline:** Your Needs. Our Services. One Marketplace.
-
 A standalone Tanzania-focused online services marketplace branded as KALO ONLINE EXPERTS. Currency: TZS.
 
 ## Current foundation

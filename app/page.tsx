@@ -56,7 +56,7 @@ export default function Home() {
         <div className="container hero-grid">
           <div>
             <div className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY SERVICES, SIMPLIFIED</div>
-            <h1>Your needs.<br /><span>Our services.</span><br />One marketplace.</h1>
+            <h1>KALO ONLINE<br /><span>EXPERTS.</span></h1>
             <p className="hero-copy">Get practical help with career documents, creative work and everyday document services — conveniently, in one place.</p>
             <div className="hero-actions">
               <a className="primary-btn" href="#services">Explore our services <span aria-hidden="true">↗</span></a>
@@ -156,7 +156,7 @@ export default function Home() {
           <div className="footer-main">
             <div className="footer-brand">
               <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO EXPERTS</span></a>
-              <p>Your Needs. Our Services. One Marketplace. A convenient destination for practical online services in Tanzania.</p>
+              <p>A convenient destination for practical online services in Tanzania.</p>
             </div>
             <div className="footer-links"><a href="#services">Services</a><a href="#how-it-works">How it works</a><a href="#about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
           </div>
