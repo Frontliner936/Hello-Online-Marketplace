@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { createClient } from "../../lib/supabase/client";
 
 type CatalogItem = { name: string; price: number };
 type ExpertProfile = {
@@ -30,6 +31,31 @@ export default function ExpertDashboardPage() {
   const [activeSection, setActiveSection] = useState("Overview");
 
   useEffect(() => {
+    let active = true;
+    const loadAuthenticatedProfile = async () => {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (active && user) {
+          const metadata = user.user_metadata ?? {};
+          const saved = sessionStorage.getItem("kalo-expert-profile");
+          const savedProfile = saved ? JSON.parse(saved) as Partial<ExpertProfile> : {};
+          const next = {
+            ...emptyProfile,
+            ...savedProfile,
+            name: String(metadata.full_name || savedProfile.name || user.email?.split("@")[0] || "KALO Expert"),
+            email: user.email || "",
+            phone: String(metadata.phone || savedProfile.phone || ""),
+          } as ExpertProfile;
+          setProfile(next);
+          setSkills(next.skills.join(", "));
+          sessionStorage.setItem("kalo-expert-profile", JSON.stringify(next));
+        }
+      } catch {
+        if (active) setNotice("We couldn't load your account details. Please refresh the page.");
+      }
+    };
+    void loadAuthenticatedProfile();
     const saved = sessionStorage.getItem("kalo-expert-profile");
     if (saved) {
       const next = { ...emptyProfile, ...JSON.parse(saved) } as ExpertProfile;
@@ -38,6 +64,7 @@ export default function ExpertDashboardPage() {
     }
     const savedMessages = sessionStorage.getItem("kalo-expert-messages");
     if (savedMessages) setMessages(JSON.parse(savedMessages) as AdminMessage[]);
+    return () => { active = false; };
   }, []);
 
   const profileReady = profile.skills.length > 0 && profile.offeredServices.length > 0;
@@ -84,7 +111,12 @@ export default function ExpertDashboardPage() {
     setMessages(next); sessionStorage.setItem("kalo-expert-messages", JSON.stringify(next)); setMessage(""); setNotice("Your message has been sent to KALO admin.");
   };
 
-  const signOut = () => { sessionStorage.removeItem("kalo-expert-profile"); window.location.href = "/expert-login"; };
+  const signOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    sessionStorage.removeItem("kalo-expert-profile");
+    window.location.href = "/expert-login";
+  };
 
   return (
     <main className="expert-dashboard-shell">

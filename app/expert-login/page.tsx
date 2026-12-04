@@ -1,35 +1,66 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { createClient } from "../../lib/supabase/client";
 
 type AuthMode = "signup" | "signin";
 
-type ExpertProfile = {
-  name: string;
-  email: string;
-  phone: string;
-  skills: string[];
-  services: string[];
-};
-
 export default function ExpertLoginPage() {
   const [mode, setMode] = useState<AuthMode>("signup");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
-  const enterDashboard = (profile: ExpertProfile) => {
-    sessionStorage.setItem("kalo-expert-profile", JSON.stringify(profile));
-    window.location.href = "/expert-dashboard";
-  };
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("error") === "auth_not_configured") {
+      setError("Authentication is not configured for this deployment yet. Please contact the site administrator.");
+    } else if (query.get("error") === "confirmation") {
+      setError("That confirmation link could not be verified. Please request a new sign-up email and try again.");
+    }
+  }, []);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") || "");
-    const phone = String(data.get("phone") || "");
-    const name = String(data.get("name") || "KALO Expert");
-    enterDashboard({ name, email, phone, skills: [], services: [] });
-  };
+    setBusy(true);
+    setError("");
+    setNotice("");
 
-  const handleGoogle = () => enterDashboard({ name: "New KALO Expert", email: "", phone: "", skills: [], services: [] });
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") || "").trim();
+    const password = String(form.get("password") || "");
+
+    try {
+      const supabase = createClient();
+      if (mode === "signup") {
+        const name = String(form.get("name") || "").trim();
+        const phone = String(form.get("phone") || "").trim();
+        const { data, error: authError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name, phone },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/expert-dashboard`,
+          },
+        });
+        if (authError) throw authError;
+        if (data.session) {
+          window.location.assign("/expert-dashboard");
+          return;
+        }
+        setNotice("Account created. Check your email and click the confirmation link before signing in.");
+      } else {
+        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        if (authError) throw authError;
+        window.location.assign("/expert-dashboard");
+        return;
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn't complete sign-in. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <main className="expert-auth-shell">
@@ -49,8 +80,8 @@ export default function ExpertLoginPage() {
       <section className="auth-card" aria-label="Expert account access">
         <button className="auth-close" type="button" aria-label="Close and return home" onClick={() => { window.location.href = "/"; }}>×</button>
         <div className="auth-tabs" role="tablist" aria-label="Account access mode">
-          <button className={mode === "signup" ? "active" : ""} type="button" role="tab" aria-selected={mode === "signup"} onClick={() => setMode("signup")}>Sign up</button>
-          <button className={mode === "signin" ? "active" : ""} type="button" role="tab" aria-selected={mode === "signin"} onClick={() => setMode("signin")}>Sign in</button>
+          <button className={mode === "signup" ? "active" : ""} type="button" role="tab" aria-selected={mode === "signup"} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Sign up</button>
+          <button className={mode === "signin" ? "active" : ""} type="button" role="tab" aria-selected={mode === "signin"} onClick={() => { setMode("signin"); setError(""); setNotice(""); }}>Sign in</button>
         </div>
 
         <div className="auth-heading">
@@ -60,16 +91,16 @@ export default function ExpertLoginPage() {
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          {mode === "signup" && <label>Full name<input name="name" type="text" placeholder="Your full name" required /></label>}
-          <label>Email address<input name="email" type="email" placeholder="you@example.com" required /></label>
-          {mode === "signup" && <label>Phone number<input name="phone" type="tel" placeholder="+255 700 000 000" required /></label>}
-          <label>Password<input name="password" type="password" placeholder="At least 8 characters" minLength={8} required /></label>
+          {mode === "signup" && <label>Full name<input name="name" type="text" placeholder="Your full name" autoComplete="name" required /></label>}
+          <label>Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label>
+          {mode === "signup" && <label>Phone number<input name="phone" type="tel" placeholder="+255 700 000 000" autoComplete="tel" required /></label>}
+          <label>Password<input name="password" type="password" placeholder="At least 8 characters" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} required /></label>
           {mode === "signup" && <label className="auth-check"><input type="checkbox" required /> <span>I agree to the expert terms and service standards.</span></label>}
-          <button className="auth-submit" type="submit">{mode === "signup" ? "Create expert account" : "Sign in to expert account"}<span aria-hidden="true">↗</span></button>
+          {error && <p className="auth-feedback auth-feedback-error" role="alert">{error}</p>}
+          {notice && <p className="auth-feedback auth-feedback-success" role="status">{notice}</p>}
+          <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create expert account" : "Sign in to expert account"}<span aria-hidden="true">↗</span></button>
         </form>
 
-        <div className="auth-divider"><span>or continue with</span></div>
-        <button className="google-btn" type="button" onClick={handleGoogle}><span className="google-g">G</span> Continue with Google</button>
         <p className="auth-legal">Your skills and services will be required inside the dashboard before you can receive client assignments.</p>
       </section>
     </main>
