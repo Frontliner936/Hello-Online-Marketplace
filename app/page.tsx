@@ -158,7 +158,7 @@ export default function Home() {
               <a className="brand" href="#"><span className="brand-mark">H</span><span>HELLO ONLINE</span></a>
               <p>Your Needs. Our Services. One Marketplace. A convenient destination for practical online services in Tanzania.</p>
             </div>
-            <div className="footer-links"><a href="#services">Services</a><a href="#how-it-works">How it works</a><a href="#about">About us</a></div>
+            <div className="footer-links"><a href="#services">Services</a><a href="#how-it-works">How it works</a><a href="#about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
           </div>
           <div className="footer-bottom">© {new Date().getFullYear()} HELLO ONLINE MARKETPLACE. All rights reserved.</div>
         </div>
