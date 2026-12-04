@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
+
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <main className="site-shell">
       <div className="topbar">
@@ -15,16 +19,23 @@ export default function Home() {
           <span className="brand-mark">K</span>
           <span>KALO <span style={{ color: "var(--green)" }}>EXPERTS</span></span>
         </a>
-        <nav className="nav-links" aria-label="Main navigation">
-          <a href="/services">Services</a>
-          <a href="/experts">TAZAMA WATOA HUDUMA</a>
-          <a href="/how-it-works">How it works</a>
-          <a href="/about">About us</a>
-        </nav>
+        <div className="nav-menu-wrap">
+          <button className="nav-menu-toggle" id="site-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" aria-label={menuOpen ? "Close site menu" : "Open site menu"} onClick={() => setMenuOpen((open) => !open)}>
+            <span aria-hidden="true">☰</span> MENU
+          </button>
+          <nav className="site-menu" id="site-menu" aria-label="Site menu" hidden={!menuOpen} onKeyDown={(event) => { if (event.key === "Escape") { setMenuOpen(false); document.getElementById("site-menu-toggle")?.focus(); } }}>
+            <a href="/services" onClick={() => setMenuOpen(false)}>Services</a>
+            <a href="/experts" onClick={() => setMenuOpen(false)}>TAZAMA WATOA HUDUMA</a>
+            <a href="/how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
+            <a href="/about" onClick={() => setMenuOpen(false)}>About us</a>
+            <a href="/expert-login" onClick={() => setMenuOpen(false)}>JIUNGE MTOA HUDUMA</a>
+            <a href="/expert-login?mode=signin" onClick={() => setMenuOpen(false)}>SIGN IN</a>
+            <a href="/admin" onClick={() => setMenuOpen(false)}>Admin Dashboard</a>
+          </nav>
+        </div>
         <div className="nav-actions">
           <a className="expert-join-btn" href="/expert-login">JIUNGE MTOA HUDUMA</a>
           <a className="sign-in-btn" href="/expert-login?mode=signin">SIGN IN</a>
-          <a className="nav-cta" href="/services">Explore services</a>
         </div>
       </header>
 
@@ -67,7 +78,7 @@ export default function Home() {
               <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO EXPERTS</span></a>
               <p>A convenient destination for practical online services in Tanzania.</p>
             </div>
-            <div className="footer-links"><a href="/services">Services</a><a href="/how-it-works">How it works</a><a href="/about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
+            <div className="footer-links"><a href="/services">Services</a><a href="/experts">TAZAMA WATOA HUDUMA</a><a href="/how-it-works">How it works</a><a href="/about">About us</a><a href="/expert-login">JIUNGE MTOA HUDUMA</a><a href="/expert-login?mode=signin">SIGN IN</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
           </div>
           <div className="footer-bottom">© {new Date().getFullYear()} KALO ONLINE EXPERTS. All rights reserved.</div>
         </div>
