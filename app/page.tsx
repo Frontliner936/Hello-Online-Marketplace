@@ -17,12 +17,13 @@ export default function Home() {
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="/services">Services</a>
-          <a href="/experts">Watoa Huduma / Experts</a>
+          <a href="/experts">TAZAMA WATOA HUDUMA</a>
           <a href="/how-it-works">How it works</a>
           <a href="/about">About us</a>
         </nav>
         <div className="nav-actions">
-          <a className="expert-join-btn" href="/expert-login">Join as expert</a>
+          <a className="expert-join-btn" href="/expert-login">JIUNGE MTOA HUDUMA</a>
+          <a className="sign-in-btn" href="/expert-login?mode=signin">SIGN IN</a>
           <a className="nav-cta" href="/services">Explore services</a>
         </div>
       </header>

@@ -13,7 +13,7 @@ export default function ExpertLoginPage() {
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
-    if (query.get("next") === "/admin" || query.get("error") === "admin_required") setMode("signin");
+    if (query.get("mode") === "signin" || query.get("next") === "/admin" || query.get("error") === "admin_required") setMode("signin");
     if (query.get("error") === "auth_not_configured") {
       setError("Authentication is not configured for this deployment yet. Please contact the site administrator.");
     } else if (query.get("error") === "confirmation") {

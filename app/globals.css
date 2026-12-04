@@ -745,6 +745,22 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 }
 .expert-join-btn:hover { background: var(--kalo-yellow); color: #080808; transform: translateY(-2px); }
 
+.sign-in-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 15px;
+  border: 1px solid #cfddd5;
+  border-radius: 999px;
+  color: var(--green-dark);
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  transition: .2s ease;
+}
+.sign-in-btn:hover { border-color: var(--green); color: #fff; background: var(--green); }
+
 .expert-auth-shell {
   --kalo-yellow: #ffd12f;
   --kalo-yellow-hot: #ffe36b;
@@ -837,13 +853,21 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
   .site-shell .nav-cta { padding: 11px 13px; font-size: 11px; }
 }
 @media (max-width: 600px) {
-  .site-shell .nav-actions { margin-left: auto; }
+  .site-shell .nav { flex-wrap: wrap; gap: 12px 8px; }
+  .site-shell .nav-actions { width: 100%; margin-left: 0; gap: 8px; }
+  .site-shell .nav-actions > a { flex: 1; padding: 10px 6px; font-size: 9px; white-space: nowrap; }
   .site-shell .nav-actions .nav-cta { display: none; }
-  .expert-join-btn { padding: 10px 11px; }
   .expert-auth-shell { padding: 82px 16px 28px; }
   .expert-auth-header { top: 17px; width: calc(100% - 32px); }
   .auth-back { font-size: 10px; }
   .auth-card { padding: 19px 20px 16px; }
+}
+
+@media (min-width: 601px) and (max-width: 1050px) {
+  .site-shell .nav { flex-wrap: wrap; gap: 12px 20px; }
+  .site-shell .brand { margin-right: auto; }
+  .site-shell .nav-actions { margin-left: auto; }
+  .site-shell .nav-links { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; gap: 16px; }
 }
 
 
