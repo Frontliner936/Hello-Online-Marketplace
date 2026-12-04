@@ -1323,3 +1323,8 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
   .site-shell .hero-art { order: 1; }
   .site-shell .hero-copy-block { order: 2; }
 }
+
+
+/* Make expert names clear, accessible links to their detailed profiles. */
+.directory-expert-name { display: inline-block; color: inherit; font-weight: 800; text-decoration: none; }
+.directory-expert-name:hover, .directory-expert-name:focus-visible { color: var(--kalo-yellow); text-decoration: underline; text-underline-offset: 3px; }
