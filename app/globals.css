@@ -951,3 +951,52 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
   .expert-dashboard-grid { grid-template-columns: 1fr; }
   .expert-panel { padding: 16px; }
 }
+
+
+/* Public expert directory and priced catalogues */
+.site-shell .experts-section { background: #0b0b0a; }
+.experts-heading { align-items: center; }
+.experts-count { padding: 9px 12px; border: 1px solid rgba(255,209,47,.25); border-radius: 2px; color: var(--kalo-yellow); background: rgba(255,209,47,.07); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.experts-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }
+.expert-directory-card { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 16px; border: 1px solid rgba(255,255,255,.11); border-radius: 3px; color: #fff; background: #11110f; text-align: left; cursor: pointer; transition: .2s ease; }
+.expert-directory-card:hover, .expert-directory-card.selected { border-color: rgba(255,209,47,.6); background: #17160f; transform: translateY(-2px); }
+.directory-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 43px; height: 43px; border-radius: 2px; color: #080808; background: var(--kalo-yellow); font-family: Manrope, sans-serif; font-size: 13px; font-weight: 900; }
+.directory-card-main { min-width: 0; display: grid; gap: 4px; }
+.directory-card-main strong { color: #fff; font-size: 13px; }
+.directory-card-main small, .directory-card-meta { overflow: hidden; color: #9d9b90; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.directory-card-meta { color: var(--kalo-yellow); font-size: 9px; }
+.directory-arrow { margin-left: auto; color: var(--kalo-yellow); font-size: 18px; }
+.expert-detail-card { margin-top: 18px; padding: 22px; border: 1px solid rgba(255,209,47,.35); border-radius: 3px; background: linear-gradient(135deg, rgba(255,209,47,.1), #11110f 40%); }
+.expert-detail-top { display: flex; justify-content: space-between; gap: 15px; }
+.expert-detail-top h3 { margin: 7px 0 5px; color: #fff; font-size: 23px; }
+.expert-detail-top p { margin: 0; color: #aaa89c; font-size: 11px; }
+.expert-detail-top button { align-self: start; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; color: #aaa89c; background: transparent; cursor: pointer; }
+.expert-detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; }
+.expert-detail-columns h4 { margin: 0 0 10px; color: var(--kalo-yellow); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.public-offer-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.1); color: #ddd9cb; font-size: 11px; }
+.public-offer-row strong { color: var(--kalo-yellow); white-space: nowrap; }
+.detail-empty { color: #77766e; font-size: 11px; }
+.detail-request { margin-top: 21px; border-radius: 2px; }
+@media (max-width: 700px) {
+  .experts-heading { align-items: flex-start; }
+  .experts-grid, .expert-detail-columns { grid-template-columns: 1fr; }
+  .experts-count { align-self: flex-start; }
+}
+
+/* Expert dashboard priced-offer editor */
+.expert-services-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 17px; }
+.expert-catalog-form label { display: grid; gap: 7px; margin-bottom: 13px; color: #ddd9cb; font-size: 10px; font-weight: 700; }
+.expert-catalog-form input { width: 100%; min-height: 37px; border: 1px solid rgba(255,255,255,.12); border-radius: 2px; outline: none; padding: 10px 11px; color: #f6f4ea; background: #0b0b0a; font: inherit; font-size: 11px; }
+.expert-catalog-form input:focus { border-color: rgba(255,209,47,.75); box-shadow: 0 0 0 3px rgba(255,209,47,.1); }
+.expert-catalog-form input::placeholder { color: #65636a; }
+.expert-catalog-list { min-height: 220px; }
+.expert-offer-list { display: grid; gap: 7px; }
+.expert-offer-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1px solid rgba(255,255,255,.08); border-radius: 2px; background: rgba(255,255,255,.035); }
+.expert-offer-row > div { min-width: 0; flex: 1; }
+.expert-offer-row strong, .expert-offer-row span { display: block; }
+.expert-offer-row strong { overflow: hidden; color: #fff; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.expert-offer-row span { margin-top: 3px; color: #77766e; font-size: 9px; }
+.expert-offer-row b { color: var(--kalo-yellow); font-size: 11px; white-space: nowrap; }
+.expert-offer-row button { border: 0; color: #77766e; background: transparent; font-size: 17px; cursor: pointer; }
+.expert-offer-row button:hover { color: #ff7878; }
+@media (max-width: 850px) { .expert-services-workspace { grid-template-columns: 1fr; } }

@@ -2,22 +2,28 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+type CatalogItem = { name: string; price: number };
 type ExpertProfile = {
   name: string;
   email: string;
   phone: string;
   skills: string[];
   services: string[];
+  offeredServices: CatalogItem[];
+  teachingServices: CatalogItem[];
 };
-
 type AdminMessage = { text: string; date: string };
 
-const emptyProfile: ExpertProfile = { name: "KALO Expert", email: "", phone: "", skills: [], services: [] };
+const emptyProfile: ExpertProfile = { name: "KALO Expert", email: "", phone: "", skills: [], services: [], offeredServices: [], teachingServices: [] };
+const money = (amount: number) => new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(amount);
 
 export default function ExpertDashboardPage() {
   const [profile, setProfile] = useState<ExpertProfile>(emptyProfile);
   const [skills, setSkills] = useState("");
-  const [services, setServices] = useState("");
+  const [serviceName, setServiceName] = useState("");
+  const [servicePrice, setServicePrice] = useState("");
+  const [teachingName, setTeachingName] = useState("");
+  const [teachingPrice, setTeachingPrice] = useState("");
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [notice, setNotice] = useState("");
@@ -26,48 +32,59 @@ export default function ExpertDashboardPage() {
   useEffect(() => {
     const saved = sessionStorage.getItem("kalo-expert-profile");
     if (saved) {
-      const nextProfile = JSON.parse(saved) as ExpertProfile;
-      setProfile(nextProfile);
-      setSkills(nextProfile.skills.join(", "));
-      setServices(nextProfile.services.join(", "));
+      const next = { ...emptyProfile, ...JSON.parse(saved) } as ExpertProfile;
+      setProfile(next);
+      setSkills(next.skills.join(", "));
     }
     const savedMessages = sessionStorage.getItem("kalo-expert-messages");
     if (savedMessages) setMessages(JSON.parse(savedMessages) as AdminMessage[]);
   }, []);
 
-  const profileReady = profile.skills.length > 0 && profile.services.length > 0;
-  const clientCount = 0;
-  const profileCompletion = profileReady ? 100 : profile.skills.length || profile.services.length ? 50 : 20;
+  const profileReady = profile.skills.length > 0 && profile.offeredServices.length > 0;
   const initials = useMemo(() => profile.name.split(" ").map((word) => word[0]).slice(0, 2).join("").toUpperCase(), [profile.name]);
+  const totalOffers = profile.offeredServices.length + profile.teachingServices.length;
 
-  const saveProfile = (event: FormEvent<HTMLFormElement>) => {
+  const persistProfile = (next: ExpertProfile) => {
+    setProfile(next);
+    sessionStorage.setItem("kalo-expert-profile", JSON.stringify(next));
+    const current = JSON.parse(sessionStorage.getItem("kalo-registered-experts") || "[]") as ExpertProfile[];
+    const others = current.filter((expert) => expert.email !== next.email || !next.email);
+    sessionStorage.setItem("kalo-registered-experts", JSON.stringify([...others, next]));
+  };
+
+  const saveSkills = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextSkills = skills.split(",").map((item) => item.trim()).filter(Boolean);
-    const nextServices = services.split(",").map((item) => item.trim()).filter(Boolean);
-    if (!nextSkills.length || !nextServices.length) {
-      setNotice("Add at least one skill and one service before activating your expert profile.");
-      return;
-    }
-    const nextProfile = { ...profile, skills: nextSkills, services: nextServices };
-    setProfile(nextProfile);
-    sessionStorage.setItem("kalo-expert-profile", JSON.stringify(nextProfile));
-    setNotice("Your expert profile is active. KALO can now match you with suitable clients.");
+    if (!nextSkills.length) { setNotice("Add at least one skill to activate your expert profile."); return; }
+    persistProfile({ ...profile, skills: nextSkills });
+    setNotice("Skills saved. Now add your priced services so clients can find you.");
+  };
+
+  const addCatalogItem = (kind: "service" | "teaching") => {
+    const name = kind === "service" ? serviceName.trim() : teachingName.trim();
+    const price = Number(kind === "service" ? servicePrice : teachingPrice);
+    if (!name || !price || price < 1) { setNotice("Enter a name and a valid price in TZS."); return; }
+    const key = kind === "service" ? "offeredServices" : "teachingServices";
+    const next = { ...profile, [key]: [...profile[key], { name, price }] } as ExpertProfile;
+    persistProfile(next);
+    if (kind === "service") { setServiceName(""); setServicePrice(""); } else { setTeachingName(""); setTeachingPrice(""); }
+    setNotice(`${kind === "service" ? "Service" : "Teaching service"} added at ${money(price)}.`);
+  };
+
+  const removeCatalogItem = (kind: "service" | "teaching", index: number) => {
+    const key = kind === "service" ? "offeredServices" : "teachingServices";
+    const next = { ...profile, [key]: profile[key].filter((_, itemIndex) => itemIndex !== index) } as ExpertProfile;
+    persistProfile(next);
   };
 
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!message.trim()) return;
-    const nextMessages = [{ text: message.trim(), date: new Date().toLocaleString("en-TZ", { dateStyle: "medium", timeStyle: "short" }) }, ...messages];
-    setMessages(nextMessages);
-    sessionStorage.setItem("kalo-expert-messages", JSON.stringify(nextMessages));
-    setMessage("");
-    setNotice("Your message has been sent to KALO admin.");
+    const next = [{ text: message.trim(), date: new Date().toLocaleString("en-TZ", { dateStyle: "medium", timeStyle: "short" }) }, ...messages];
+    setMessages(next); sessionStorage.setItem("kalo-expert-messages", JSON.stringify(next)); setMessage(""); setNotice("Your message has been sent to KALO admin.");
   };
 
-  const signOut = () => {
-    sessionStorage.removeItem("kalo-expert-profile");
-    window.location.href = "/expert-login";
-  };
+  const signOut = () => { sessionStorage.removeItem("kalo-expert-profile"); window.location.href = "/expert-login"; };
 
   return (
     <main className="expert-dashboard-shell">
@@ -75,7 +92,7 @@ export default function ExpertDashboardPage() {
         <a className="expert-dashboard-brand" href="/" aria-label="KALO ONLINE EXPERTS home"><span className="brand-mark">K</span><span>KALO <b>EXPERTS</b></span></a>
         <div className="expert-sidebar-label">EXPERT WORKSPACE</div>
         <nav className="expert-dashboard-nav" aria-label="Expert dashboard navigation">
-          {["Overview", "My profile", "Clients attended", "Message KALO admin"].map((item) => <button key={item} className={activeSection === item ? "active" : ""} type="button" onClick={() => setActiveSection(item)}>{item === "Overview" ? "▦" : item === "My profile" ? "◇" : item === "Clients attended" ? "♙" : "✉"}<span>{item}</span></button>)}
+          {["Overview", "My profile", "My services", "Clients attended", "Message KALO admin"].map((item) => <button key={item} className={activeSection === item ? "active" : ""} type="button" onClick={() => setActiveSection(item)}>{item === "Overview" ? "▦" : item === "My profile" ? "◇" : item === "My services" ? "₮" : item === "Clients attended" ? "♙" : "✉"}<span>{item}</span></button>)}
         </nav>
         <div className="expert-sidebar-foot"><div className="expert-avatar">{initials || "KE"}</div><div><strong>{profile.name}</strong><span>Expert account</span></div></div>
       </aside>
@@ -83,23 +100,31 @@ export default function ExpertDashboardPage() {
       <section className="expert-dashboard-main">
         <header className="expert-dashboard-topbar"><div><span className="expert-breadcrumb">Expert workspace /</span> <strong>{activeSection}</strong></div><div className="expert-top-actions"><span className={`expert-status ${profileReady ? "ready" : "pending"}`}>{profileReady ? "Profile active" : "Setup required"}</span><button type="button" onClick={signOut}>Sign out</button></div></header>
         <div className="expert-dashboard-content">
-          <div className="expert-dashboard-heading"><div><span className="expert-kicker">WELCOME TO KALO ONLINE EXPERTS</span><h1>Hello, {profile.name.split(" ")[0] || "Expert"}</h1><p>Build your expert profile, manage client work, and stay connected with KALO admin.</p></div><div className="expert-profile-chip"><div className="expert-avatar">{initials || "KE"}</div><span><strong>{profile.name}</strong><small>{profile.phone || "Phone not added"}</small></span></div></div>
-
-          {!profileReady && <section className="expert-required-banner"><span className="required-icon">!</span><div><strong>Complete your expert profile to receive clients</strong><p>Add the skills and services you offer. KALO will use this information to match you with relevant customer requests.</p></div><button type="button" onClick={() => setActiveSection("My profile")}>Complete profile →</button></section>}
+          <div className="expert-dashboard-heading"><div><span className="expert-kicker">WELCOME TO KALO ONLINE EXPERTS</span><h1>Hello, {profile.name.split(" ")[0] || "Expert"}</h1><p>Publish your expertise, prices, and teaching offers for clients to discover.</p></div><div className="expert-profile-chip"><div className="expert-avatar">{initials || "KE"}</div><span><strong>{profile.name}</strong><small>{profile.phone || "Phone not added"}</small></span></div></div>
+          {!profileReady && <section className="expert-required-banner"><span className="required-icon">!</span><div><strong>Complete your profile to receive clients</strong><p>Add your skills and at least one priced service. Your public expert listing will then be visible to customers.</p></div><button type="button" onClick={() => setActiveSection("My profile")}>Complete profile →</button></section>}
           {notice && <div className="expert-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notification">×</button></div>}
 
           {activeSection === "Overview" && <>
-            <div className="expert-stat-grid"><article><span className="expert-stat-icon">♙</span><small>Clients attended</small><strong>{clientCount}</strong><span>Complete your profile to get matched</span></article><article><span className="expert-stat-icon">◇</span><small>Skills listed</small><strong>{profile.skills.length}</strong><span>{profile.skills.length ? "Visible to KALO matching" : "Add your skills below"}</span></article><article><span className="expert-stat-icon">↗</span><small>Services offered</small><strong>{profile.services.length}</strong><span>{profile.services.length ? "Ready for requests" : "Add your services below"}</span></article><article><span className="expert-stat-icon">◷</span><small>Profile completion</small><strong>{profileCompletion}%</strong><span>{profileReady ? "You are ready to work" : "Setup still required"}</span></article></div>
-            <div className="expert-dashboard-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR NEXT STEP</span><h2>Tell KALO what you do</h2></div><span className="expert-panel-number">01</span></div><p className="expert-muted">Your skills and services help us connect you with the right clients. You can update them whenever your offering changes.</p><button className="expert-yellow-btn" type="button" onClick={() => setActiveSection("My profile")}>Complete my profile ↗</button></section><section className="expert-panel expert-message-preview"><div className="expert-panel-heading"><div><span className="expert-kicker">KALO SUPPORT</span><h2>Message admin</h2></div><span className="expert-panel-number">{messages.length}</span></div><p className="expert-muted">Ask about client assignments, payments, service standards, or account support.</p><button className="expert-outline-btn" type="button" onClick={() => setActiveSection("Message KALO admin")}>Open messages →</button></section></div>
+            <div className="expert-stat-grid"><article><span className="expert-stat-icon">♙</span><small>Clients attended</small><strong>0</strong><span>Your client history will appear here</span></article><article><span className="expert-stat-icon">₮</span><small>Paid offers</small><strong>{totalOffers}</strong><span>Services and teaching offers</span></article><article><span className="expert-stat-icon">◇</span><small>Skills listed</small><strong>{profile.skills.length}</strong><span>Used for client matching</span></article><article><span className="expert-stat-icon">◷</span><small>Profile status</small><strong>{profileReady ? "Live" : "Setup"}</strong><span>{profileReady ? "Visible to customers" : "Action required"}</span></article></div>
+            <div className="expert-dashboard-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">PUBLIC LISTING</span><h2>Manage your offers</h2></div><span className="expert-panel-number">{totalOffers}</span></div><p className="expert-muted">Add a service with its specific price, or add a teaching service with a separate price. Customers will see both on your public expert profile.</p><button className="expert-yellow-btn" type="button" onClick={() => setActiveSection("My services")}>Add priced offers ↗</button></section><section className="expert-panel expert-message-preview"><div className="expert-panel-heading"><div><span className="expert-kicker">CUSTOMER DIRECTORY</span><h2>Watoa Huduma / Experts</h2></div></div><p className="expert-muted">Your name, skills, services, and prices appear in the experts directory once your profile is ready.</p><a className="expert-outline-btn" href="/#experts">View public directory →</a></section></div>
           </>}
 
-          {activeSection === "My profile" && <section className="expert-panel expert-profile-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">PROFILE SETUP</span><h2>Skills and services you offer</h2><p className="expert-muted">Required before you can receive client assignments.</p></div><span className={`expert-panel-pill ${profileReady ? "ready" : "pending"}`}>{profileReady ? "Active" : "Required"}</span></div><form className="expert-profile-form" onSubmit={saveProfile}><label>Skills <span>Separate each skill with a comma</span><input value={skills} onChange={(event) => setSkills(event.target.value)} placeholder="e.g. CV writing, graphic design, translation" required /></label><label>Services you offer <span>These services will appear in client matching</span><textarea value={services} onChange={(event) => setServices(event.target.value)} placeholder="e.g. ATS CV writing, logo design, business profile" rows={5} required /></label><button className="expert-yellow-btn" type="submit">Save expert profile ↗</button></form></section>}
+          {activeSection === "My profile" && <section className="expert-panel expert-profile-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">PROFILE SETUP</span><h2>Your skills</h2><p className="expert-muted">Separate skills with commas. These help KALO match you with the right clients.</p></div><span className={`expert-panel-pill ${profile.skills.length ? "ready" : "pending"}`}>{profile.skills.length ? `${profile.skills.length} listed` : "Required"}</span></div><form className="expert-profile-form" onSubmit={saveSkills}><label>Skills you have <span>Examples: CV writing, photography, bookkeeping, web design</span><input value={skills} onChange={(event) => setSkills(event.target.value)} placeholder="e.g. CV writing, graphic design, translation" required /></label><button className="expert-yellow-btn" type="submit">Save skills ↗</button></form></section>}
 
-          {activeSection === "Clients attended" && <section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">CLIENT HISTORY</span><h2>Clients attended</h2><p className="expert-muted">Your completed and active client assignments will appear here.</p></div><span className="expert-panel-pill">{clientCount} clients</span></div><div className="expert-empty-state"><span className="empty-client-icon">♙</span><strong>No clients attended yet</strong><p>Complete your skills and services profile so KALO can match you with suitable customer requests.</p><button className="expert-yellow-btn" type="button" onClick={() => setActiveSection("My profile")}>Set up my profile →</button></div></section>}
+          {activeSection === "My services" && <section className="expert-services-workspace"><div className="expert-catalog-grid"><CatalogPanel title="Add service and specific price" kicker="SERVICE OFFER" name={serviceName} price={servicePrice} setName={setServiceName} setPrice={setServicePrice} onAdd={() => addCatalogItem("service")} placeholder="e.g. Logo design" /></div><div className="expert-panel expert-catalog-list"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR SERVICE CATALOGUE</span><h2>Services offered</h2><p className="expert-muted">Customers will see these services and prices on your public profile.</p></div><span className="expert-panel-pill">{profile.offeredServices.length} services</span></div>{profile.offeredServices.length ? <div className="expert-offer-list">{profile.offeredServices.map((item, index) => <OfferRow key={`${item.name}-${index}`} item={item} onRemove={() => removeCatalogItem("service", index)} />)}</div> : <div className="expert-small-empty">No priced services added yet.</div>}</div><div className="expert-catalog-grid"><CatalogPanel title="Add Teaching Service and specific price" kicker="TEACHING OFFER" name={teachingName} price={teachingPrice} setName={setTeachingName} setPrice={setTeachingPrice} onAdd={() => addCatalogItem("teaching")} placeholder="e.g. Learn Canva design" /></div><div className="expert-panel expert-catalog-list"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR TEACHING CATALOGUE</span><h2>Teaching services offered</h2><p className="expert-muted">Offer lessons, coaching, and skills training at your own price.</p></div><span className="expert-panel-pill">{profile.teachingServices.length} teaching</span></div>{profile.teachingServices.length ? <div className="expert-offer-list">{profile.teachingServices.map((item, index) => <OfferRow key={`${item.name}-${index}`} item={item} onRemove={() => removeCatalogItem("teaching", index)} />)}</div> : <div className="expert-small-empty">No teaching services added yet.</div>}</div></section>}
 
-          {activeSection === "Message KALO admin" && <section className="expert-dashboard-grid expert-message-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">DIRECT SUPPORT</span><h2>Message KALO admin</h2><p className="expert-muted">We will use your account contact details to follow up.</p></div></div><form className="expert-message-form" onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message to KALO admin..." rows={6} required /><button className="expert-yellow-btn" type="submit">Send message ↗</button></form></section><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">MESSAGE HISTORY</span><h2>Previous messages</h2></div></div>{messages.length ? <div className="expert-message-list">{messages.map((item, index) => <article key={`${item.date}-${index}`}><span>{item.date}</span><p>{item.text}</p></article>)}</div> : <div className="expert-small-empty">No messages yet. KALO admin is here to help.</div>}</section></section>}
+          {activeSection === "Clients attended" && <section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">CLIENT HISTORY</span><h2>Clients attended</h2><p className="expert-muted">Your completed and active client assignments will appear here.</p></div><span className="expert-panel-pill">0 clients</span></div><div className="expert-empty-state"><span className="empty-client-icon">♙</span><strong>No clients attended yet</strong><p>Publish your skills and priced offers so KALO can match you with suitable customer requests.</p><button className="expert-yellow-btn" type="button" onClick={() => setActiveSection("My services")}>Add my offers →</button></div></section>}
+          {activeSection === "Message KALO admin" && <section className="expert-dashboard-grid expert-message-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">DIRECT SUPPORT</span><h2>Message KALO admin</h2><p className="expert-muted">Ask about assignments, pricing, payments, or account support.</p></div></div><form className="expert-message-form" onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message to KALO admin..." rows={6} required /><button className="expert-yellow-btn" type="submit">Send message ↗</button></form></section><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">MESSAGE HISTORY</span><h2>Previous messages</h2></div></div>{messages.length ? <div className="expert-message-list">{messages.map((item, index) => <article key={`${item.date}-${index}`}><span>{item.date}</span><p>{item.text}</p></article>)}</div> : <div className="expert-small-empty">No messages yet. KALO admin is here to help.</div>}</section></section>}
         </div>
       </section>
     </main>
   );
+}
+
+function CatalogPanel({ title, kicker, name, price, setName, setPrice, onAdd, placeholder }: { title: string; kicker: string; name: string; price: string; setName: (value: string) => void; setPrice: (value: string) => void; onAdd: () => void; placeholder: string }) {
+  return <section className="expert-panel expert-catalog-form"><div className="expert-panel-heading"><div><span className="expert-kicker">{kicker}</span><h2>{title}</h2><p className="expert-muted">Set the exact amount customers will see in TZS.</p></div><span className="expert-panel-number">₮</span></div><label>Offer name<input value={name} onChange={(event) => setName(event.target.value)} placeholder={placeholder} /></label><label>Specific price (TZS)<input type="number" min="1" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="35000" /></label><button className="expert-yellow-btn" type="button" onClick={onAdd}>Add to public listing ↗</button></section>;
+}
+
+function OfferRow({ item, onRemove }: { item: CatalogItem; onRemove: () => void }) {
+  return <div className="expert-offer-row"><div><strong>{item.name}</strong><span>Published offer</span></div><b>{money(item.price)}</b><button type="button" onClick={onRemove} aria-label={`Remove ${item.name}`}>×</button></div>;
 }

@@ -1,6 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+type CatalogItem = { name: string; price: number };
+type Expert = { name: string; email: string; phone: string; skills: string[]; offeredServices: CatalogItem[]; teachingServices: CatalogItem[] };
+
+const demoExperts: Expert[] = [
+  { name: "Amina Joseph", email: "amina@example.com", phone: "+255 712 000 001", skills: ["CV writing", "Career coaching"], offeredServices: [{ name: "ATS CV writing", price: 35000 }, { name: "Cover letter", price: 20000 }], teachingServices: [{ name: "Learn professional CV writing", price: 50000 }] },
+  { name: "Baraka Hassan", email: "baraka@example.com", phone: "+255 754 000 002", skills: ["Graphic design", "Branding"], offeredServices: [{ name: "Logo design", price: 50000 }, { name: "Social media poster", price: 25000 }], teachingServices: [{ name: "Learn Canva design", price: 40000 }] },
+];
+
+const formatTzs = (amount: number) => new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(amount);
 
 const services = [
   { name: "ATS CV", category: "Career", icon: "▤", description: "A clear, professional CV structured to be easy for applicant tracking systems and recruiters to read." },
@@ -20,6 +30,16 @@ const categories = ["All services", "Career", "Creative", "Document Support", "B
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All services");
   const [search, setSearch] = useState("");
+  const [experts, setExperts] = useState<Expert[]>(demoExperts);
+  const [selectedExpert, setSelectedExpert] = useState<Expert | null>(null);
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem("kalo-registered-experts");
+    if (saved) {
+      const registered = JSON.parse(saved) as Expert[];
+      setExperts([...demoExperts, ...registered.filter((expert) => expert.name && !demoExperts.some((demo) => demo.email === expert.email))]);
+    }
+  }, []);
 
   const filteredServices = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -46,6 +66,7 @@ export default function Home() {
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#services">Services</a>
+          <a href="#experts">Watoa Huduma / Experts</a>
           <a href="#how-it-works">How it works</a>
           <a href="#about">About</a>
         </nav>
@@ -126,6 +147,23 @@ export default function Home() {
             ))}
             {filteredServices.length === 0 && <div className="empty-state">No services match that search. Try another keyword or category.</div>}
           </div>
+        </div>
+      </section>
+
+      <section className="section experts-section" id="experts">
+        <div className="container">
+          <div className="section-head experts-heading">
+            <div>
+              <div className="section-kicker">FIND THE RIGHT PERSON</div>
+              <h2>Watoa Huduma / Experts</h2>
+              <p className="section-sub">Browse registered experts, compare their prices, and choose the service or teaching offer that fits your needs.</p>
+            </div>
+            <span className="experts-count">{experts.length} registered experts</span>
+          </div>
+          <div className="experts-grid">
+            {experts.map((expert) => <button className={`expert-directory-card ${selectedExpert?.email === expert.email ? "selected" : ""}`} type="button" key={`${expert.name}-${expert.email}`} onClick={() => setSelectedExpert(expert)}><span className="directory-avatar">{expert.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span><span className="directory-card-main"><strong>{expert.name}</strong><small>{expert.skills.slice(0, 3).join(" · ") || "Registered KALO expert"}</small><span className="directory-card-meta">{expert.offeredServices.length} services · {expert.teachingServices.length} teaching offers</span></span><span className="directory-arrow">→</span></button>)}
+          </div>
+          {selectedExpert && <article className="expert-detail-card" aria-live="polite"><div className="expert-detail-top"><div><span className="section-kicker">EXPERT PROFILE</span><h3>{selectedExpert.name}</h3><p>{selectedExpert.skills.join(" · ")}</p></div><button type="button" onClick={() => setSelectedExpert(null)} aria-label="Close expert details">×</button></div><div className="expert-detail-columns"><div><h4>Services & prices</h4>{selectedExpert.offeredServices.length ? selectedExpert.offeredServices.map((item) => <div className="public-offer-row" key={item.name}><span>{item.name}</span><strong>{formatTzs(item.price)}</strong></div>) : <p className="detail-empty">No services published yet.</p>}</div><div><h4>Teaching services & prices</h4>{selectedExpert.teachingServices.length ? selectedExpert.teachingServices.map((item) => <div className="public-offer-row" key={item.name}><span>{item.name}</span><strong>{formatTzs(item.price)}</strong></div>) : <p className="detail-empty">No teaching services published yet.</p>}</div></div><a className="primary-btn detail-request" href="#ordering">Request from {selectedExpert.name.split(" ")[0]} ↗</a></article>}
         </div>
       </section>
 
