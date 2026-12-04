@@ -95,46 +95,49 @@ export default function ExpertDashboardPage() {
   const initials = useMemo(() => profile.name.split(" ").map((word) => word[0]).slice(0, 2).join("").toUpperCase(), [profile.name]);
   const totalOffers = profile.offeredServices.length + profile.teachingServices.length;
 
-  const persistProfile = (next: ExpertProfile) => {
+  const persistProfile = async (next: ExpertProfile): Promise<boolean> => {
     setProfile(next);
     sessionStorage.setItem("kalo-expert-profile", JSON.stringify(next));
-    void (async () => {
-      try {
-        const supabase = createClient();
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError) throw userError;
-        if (!user) throw new Error("Expert sign-in is required.");
-        const { error: syncError } = await supabase.from("expert_profiles").upsert({ user_id: user.id, full_name: next.name, phone: next.phone, skills: next.skills, offered_services: next.offeredServices, teaching_services: next.teachingServices, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-        if (syncError) throw syncError;
-      } catch {
-        setNotice("Your profile is saved on this device, but could not sync to the shared expert directory. Please try again.");
-      }
-    })();
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Expert sign-in is required.");
+      const { error: syncError } = await supabase.from("expert_profiles").upsert({ user_id: user.id, full_name: next.name, phone: next.phone, skills: next.skills, offered_services: next.offeredServices, teaching_services: next.teachingServices, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      if (syncError) throw syncError;
+      return true;
+    } catch {
+      setNotice("NOT PUBLISHED: your changes are only saved in this browser because they could not sync to the shared directory. Check your connection or contact KALO admin before leaving this page.");
+      return false;
+    }
   };
 
-  const saveSkills = (event: FormEvent<HTMLFormElement>) => {
+  const saveSkills = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextSkills = skills.split(",").map((item) => item.trim()).filter(Boolean);
     if (!nextSkills.length) { setNotice("Add at least one skill to activate your expert profile."); return; }
-    persistProfile({ ...profile, skills: nextSkills });
-    setNotice("Skills saved. Now add your priced services so clients can find you.");
+    setNotice("Saving skills to the shared directory…");
+    if (await persistProfile({ ...profile, skills: nextSkills })) setNotice("Skills saved to the shared directory. Now add your priced services so clients can find you.");
   };
 
-  const addCatalogItem = (kind: "service" | "teaching") => {
+  const addCatalogItem = async (kind: "service" | "teaching") => {
     const name = kind === "service" ? serviceName.trim() : teachingName.trim();
     const price = Number(kind === "service" ? servicePrice : teachingPrice);
     if (!name || !price || price < 1) { setNotice("Enter a name and a valid price in TZS."); return; }
     const key = kind === "service" ? "offeredServices" : "teachingServices";
     const next = { ...profile, [key]: [...profile[key], { name, price }] } as ExpertProfile;
-    persistProfile(next);
+    setNotice("Saving offer to the shared directory…");
+    const saved = await persistProfile(next);
+    if (!saved) return;
     if (kind === "service") { setServiceName(""); setServicePrice(""); } else { setTeachingName(""); setTeachingPrice(""); }
-    setNotice(`${kind === "service" ? "Service" : "Teaching service"} added at ${money(price)}.`);
+    setNotice(`${kind === "service" ? "Service" : "Teaching service"} saved to the shared directory at ${money(price)}. It should now be visible publicly.`);
   };
 
-  const removeCatalogItem = (kind: "service" | "teaching", index: number) => {
+  const removeCatalogItem = async (kind: "service" | "teaching", index: number) => {
     const key = kind === "service" ? "offeredServices" : "teachingServices";
     const next = { ...profile, [key]: profile[key].filter((_, itemIndex) => itemIndex !== index) } as ExpertProfile;
-    persistProfile(next);
+    setNotice("Saving changes to the shared directory…");
+    if (await persistProfile(next)) setNotice("Changes saved to the shared directory.");
   };
 
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
