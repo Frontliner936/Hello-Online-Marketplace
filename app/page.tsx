@@ -30,9 +30,6 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy-block">
-            <div className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY SERVICES, SIMPLIFIED</div>
-            <h1>KALO ONLINE<br /><span>EXPERTS.</span></h1>
-            <p className="hero-copy">Get practical help with career documents, creative work and everyday document services — conveniently, in one place.</p>
             <div className="hero-actions">
               <a className="primary-btn" href="/services">Explore our services</a>
               <a className="secondary-btn" href="/how-it-works">How it works</a>
