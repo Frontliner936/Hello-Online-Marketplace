@@ -1108,3 +1108,39 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 .marketing-footer a:hover { color: var(--kalo-yellow); }
 @media (max-width: 850px) { .marketing-hero { grid-template-columns: 1fr; min-height: auto; padding-top: 65px; padding-bottom: 55px; } .marketing-visual { min-height: 300px; } .marketing-card-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .marketing-header { width: calc(100% - 32px); } .marketing-header nav { display: none; } .marketing-join { margin-left: auto; } .marketing-hero { padding: 55px 17px 35px; } .marketing-hero h1 { font-size: 48px; letter-spacing: -3px; } .marketing-visual { min-height: 275px; } .visual-core { padding: 20px 22px; } .visual-core span { font-size: 55px; } .visual-label { font-size: 8px; } .marketing-cards { width: calc(100% - 32px); padding: 45px 0 60px; } .marketing-card-grid { grid-template-columns: 1fr; } .marketing-footer { width: calc(100% - 32px); flex-direction: column; } }
+
+
+/* Highlight the Watoa Huduma / Experts destination */
+.site-shell .nav-links a[href="/experts"] {
+  padding: 9px 12px;
+  border: 1px solid rgba(255,209,47,.62);
+  border-radius: 2px;
+  color: var(--kalo-yellow);
+  background: rgba(255,209,47,.08);
+  box-shadow: 0 0 18px rgba(255,209,47,.08);
+}
+.site-shell .nav-links a[href="/experts"]:hover { background: var(--kalo-yellow); color: #080808; }
+.site-shell .experts-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 13px;
+  border: 1px solid rgba(255,209,47,.62);
+  border-left: 4px solid var(--kalo-yellow);
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255,209,47,.12), rgba(255,209,47,.035));
+  box-shadow: 0 0 28px rgba(255,209,47,.08), inset 0 0 20px rgba(255,209,47,.035);
+}
+.site-shell .experts-title span { color: var(--kalo-yellow); }
+.directory-hero h1 {
+  display: inline-block;
+  padding: 14px 20px 17px;
+  border: 1px solid rgba(255,209,47,.62);
+  border-left: 5px solid var(--kalo-yellow);
+  border-radius: 3px;
+  background: rgba(255,209,47,.06);
+  box-shadow: 0 0 30px rgba(255,209,47,.1);
+}
+@media (max-width: 600px) {
+  .site-shell .experts-title { align-items: flex-start; flex-direction: column; gap: 2px; }
+}
