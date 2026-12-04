@@ -1271,3 +1271,10 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 .auth-feedback-error { color: #ffc4bb; border-color: rgba(255,111,95,.35); background: rgba(255,111,95,.09); }
 .auth-feedback-success { color: #d8f5df; border-color: rgba(94,203,126,.35); background: rgba(94,203,126,.09); }
 .auth-submit:disabled { cursor: wait; opacity: .7; transform: none; }
+
+
+/* Homepage hero: illustration left, message right on wider screens */
+@media (min-width: 851px) {
+  .site-shell .hero-art { order: 1; }
+  .site-shell .hero-copy-block { order: 2; }
+}

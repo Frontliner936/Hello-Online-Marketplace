@@ -22,19 +22,19 @@ export default function Home() {
           <a href="/about">About us</a>
         </nav>
         <div className="nav-actions">
-          <a className="expert-join-btn" href="/expert-login">Join as expert <span aria-hidden="true">↗</span></a>
-          <a className="nav-cta" href="/services">Explore services <span aria-hidden="true">↗</span></a>
+          <a className="expert-join-btn" href="/expert-login">Join as expert</a>
+          <a className="nav-cta" href="/services">Explore services</a>
         </div>
       </header>
 
       <section className="hero">
         <div className="container hero-grid">
-          <div>
+          <div className="hero-copy-block">
             <div className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY SERVICES, SIMPLIFIED</div>
             <h1>KALO ONLINE<br /><span>EXPERTS.</span></h1>
             <p className="hero-copy">Get practical help with career documents, creative work and everyday document services — conveniently, in one place.</p>
             <div className="hero-actions">
-              <a className="primary-btn" href="/services">Explore our services <span aria-hidden="true">↗</span></a>
+              <a className="primary-btn" href="/services">Explore our services</a>
               <a className="secondary-btn" href="/how-it-works">How it works</a>
             </div>
             <div className="hero-note"><span className="trust-icon">✓</span><span><strong>Simple and convenient</strong> · Support for customers in Tanzania</span></div>
