@@ -36,6 +36,10 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Server configuration for expert account deletion
+
+Set `SUPABASE_SERVICE_ROLE_KEY` as a server-side environment variable in the deployment host. Use the service-role key from the Supabase project settings; never expose it with a `NEXT_PUBLIC_` prefix or place it in client-side code. The expert delete endpoint requires a signed-in expert session, verifies the expert role, and requires explicit confirmation before deleting the signed-in user's account. If this variable is not configured, account deletion stays disabled and the dashboard displays a setup message.
+
 ## Important service boundaries
 
 Government-related services are assistance and guidance only. Customers must use official government channels and receive official documents directly from the relevant authorities. The marketplace must not claim to issue government certificates, NIDA numbers, TIN certificates or government accounts.

@@ -44,6 +44,9 @@ export default function ExpertDashboardPage() {
   const [sendingMessage, setSendingMessage] = useState(false);
   const [notice, setNotice] = useState("");
   const [activeSection, setActiveSection] = useState("My services");
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -206,6 +209,33 @@ export default function ExpertDashboardPage() {
     window.location.href = "/expert-login";
   };
 
+  const deleteExpertAccount = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (deleteConfirmation.trim() !== "DELETE" || deletingAccount) return;
+    setDeletingAccount(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/expert/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmation: "DELETE" }),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) {
+        setNotice(result.error || "We could not delete your account. Please try again or contact KALO admin.");
+        return;
+      }
+      try { await createClient().auth.signOut(); } catch { /* The account has already been deleted. */ }
+      sessionStorage.removeItem("kalo-expert-profile");
+      sessionStorage.removeItem("kalo-expert-messages");
+      window.location.assign("/");
+    } catch {
+      setNotice("We could not reach the account service. Your account has not been deleted; please try again.");
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
   return (
     <main className="expert-dashboard-shell">
       <aside className="expert-dashboard-sidebar">
@@ -229,7 +259,7 @@ export default function ExpertDashboardPage() {
             <div className="expert-dashboard-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">PUBLIC LISTING</span><h2>Manage your offers</h2></div><span className="expert-panel-number">{totalOffers}</span></div><p className="expert-muted">Add a service with its specific price, or add a teaching service with a separate price. Customers will see both on your public expert profile.</p><button className="expert-yellow-btn" type="button" onClick={() => setActiveSection("My services")}>Add priced offers ↗</button></section><section className="expert-panel expert-message-preview"><div className="expert-panel-heading"><div><span className="expert-kicker">CUSTOMER DIRECTORY</span><h2>TAZAMA WATOA HUDUMA</h2></div></div><p className="expert-muted">Your name, skills, services, and prices appear in the experts directory once your profile is ready.</p><a className="expert-outline-btn" href="/#experts">View public directory →</a></section></div>
           </>}
 
-          {activeSection === "Edit personal details" && <section className="expert-panel expert-profile-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">ACCOUNT PROFILE</span><h2>Edit personal details</h2><p className="expert-muted">Keep your name and public contact number current for customers.</p></div></div><form className="expert-profile-form" onSubmit={savePersonalDetails}><label>Full name<input value={personalName} onChange={(event) => setPersonalName(event.target.value)} placeholder="Your full name" required /></label><label>Phone number <span>This number is shown publicly to customers.</span><input type="tel" value={personalPhone} onChange={(event) => setPersonalPhone(event.target.value)} placeholder="e.g. +255 7XX XXX XXX" /></label><label>Email address <span>Used to sign in; changing it requires account verification.</span><input type="email" value={profile.email} readOnly /></label><button className="expert-yellow-btn" type="submit">Save personal details ↗</button></form></section>}
+          {activeSection === "Edit personal details" && <><section className="expert-panel expert-profile-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">ACCOUNT PROFILE</span><h2>Edit personal details</h2><p className="expert-muted">Keep your name and public contact number current for customers.</p></div></div><form className="expert-profile-form" onSubmit={savePersonalDetails}><label>Full name<input value={personalName} onChange={(event) => setPersonalName(event.target.value)} placeholder="Your full name" required /></label><label>Phone number <span>This number is shown publicly to customers.</span><input type="tel" value={personalPhone} onChange={(event) => setPersonalPhone(event.target.value)} placeholder="e.g. +255 7XX XXX XXX" /></label><label>Email address <span>Used to sign in; changing it requires account verification.</span><input type="email" value={profile.email} readOnly /></label><button className="expert-yellow-btn" type="submit">Save personal details ↗</button></form></section><section className="expert-danger-zone" aria-labelledby="delete-account-heading"><span className="expert-kicker">DANGER ZONE</span><h2 id="delete-account-heading">Delete expert account</h2><p>This permanently removes your expert sign-in, public profile, services, teaching offers, and expert messages. This cannot be undone.</p><button className="expert-delete-button" type="button" onClick={() => { setDeleteConfirmation(""); setShowDeleteAccount(true); }}>Delete my account</button></section></>}
 
           {activeSection === "Add skills" && <section className="expert-panel expert-profile-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">SKILLS PROFILE</span><h2>Add skills</h2><p className="expert-muted">Separate skills with commas. These help KALO match you with the right clients.</p></div><span className={`expert-panel-pill ${profile.skills.length ? "ready" : "pending"}`}>{profile.skills.length ? `${profile.skills.length} listed` : "Required"}</span></div><form className="expert-profile-form" onSubmit={saveSkills}><label>Skills you have <span>Examples: CV writing, photography, bookkeeping, web design</span><input value={skills} onChange={(event) => setSkills(event.target.value)} placeholder="e.g. CV writing, graphic design, translation" required /></label><button className="expert-yellow-btn" type="submit">Save skills ↗</button></form></section>}
 
@@ -241,6 +271,7 @@ export default function ExpertDashboardPage() {
           </section>}
 
           {activeSection === "Message KALO admin" && <section className="expert-dashboard-grid expert-message-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">DIRECT SUPPORT</span><h2>Message KALO admin</h2><p className="expert-muted">Ask about assignments, pricing, payments, or account support.</p></div></div><form className="expert-message-form" onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message to KALO admin..." rows={6} required /><button className="expert-yellow-btn" type="submit" disabled={sendingMessage}>{sendingMessage ? "Sending…" : "Send message ↗"}</button></form></section><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">MESSAGE HISTORY</span><h2>Previous messages</h2></div></div>{messages.length ? <div className="expert-message-list">{messages.map((item) => <article key={item.id}><span>{new Date(item.created_at).toLocaleString("en-TZ", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dar_es_Salaam" })}</span><p>{item.message}</p></article>)}</div> : <div className="expert-small-empty">No messages yet. KALO admin is here to help.</div>}</section></section>}
+          {showDeleteAccount && <div className="account-delete-backdrop"><section className="account-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="account-delete-title" aria-describedby="account-delete-description"><span className="expert-kicker">FINAL CONFIRMATION</span><h2 id="account-delete-title">Permanently delete your account?</h2><p id="account-delete-description">Your expert account, profile, and offers will be deleted. This action cannot be undone. Type <strong>DELETE</strong> below to confirm.</p><form onSubmit={deleteExpertAccount}><label htmlFor="delete-account-confirmation">Type DELETE to confirm</label><input id="delete-account-confirmation" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} autoComplete="off" /><div className="account-delete-actions"><button className="expert-outline-btn" type="button" disabled={deletingAccount} onClick={() => setShowDeleteAccount(false)}>Cancel</button><button className="expert-delete-button" type="submit" disabled={deletingAccount || deleteConfirmation.trim() !== "DELETE"}>{deletingAccount ? "Deleting account…" : "Permanently delete"}</button></div></form></section></div>}
         </div>
       </section>
     </main>
