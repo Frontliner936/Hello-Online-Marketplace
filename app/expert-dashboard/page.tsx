@@ -106,8 +106,12 @@ export default function ExpertDashboardPage() {
       const { error: syncError } = await supabase.from("expert_profiles").upsert({ user_id: user.id, full_name: next.name, phone: next.phone, skills: next.skills, offered_services: next.offeredServices, teaching_services: next.teachingServices, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
       if (syncError) throw syncError;
       return true;
-    } catch {
-      setNotice("NOT PUBLISHED: your changes are only saved in this browser because they could not sync to the shared directory. Check your connection or contact KALO admin before leaving this page.");
+    } catch (cause) {
+      const reason = cause && typeof cause === "object" && "message" in cause && typeof cause.message === "string"
+        ? cause.message
+        : "Unknown database or connection error";
+      console.error("Expert profile sync failed:", cause);
+      setNotice(`NOT PUBLISHED: your changes are only saved in this browser. Supabase says: ${reason}. Keep this page open and share this message with KALO admin.`);
       return false;
     }
   };
