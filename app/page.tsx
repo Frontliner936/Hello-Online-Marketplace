@@ -42,7 +42,7 @@ export default function Home() {
       <header className="container nav">
         <a className="brand" href="#" aria-label="KALO ONLINE EXPERTS home">
           <span className="brand-mark">K</span>
-          <span>KALO <span style={{ color: "var(--green)" }}>ONLINE</span></span>
+          <span>KALO <span style={{ color: "var(--green)" }}>EXPERTS</span></span>
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#services">Services</a>
@@ -155,7 +155,7 @@ export default function Home() {
         <div className="container">
           <div className="footer-main">
             <div className="footer-brand">
-              <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO ONLINE</span></a>
+              <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO EXPERTS</span></a>
               <p>Your Needs. Our Services. One Marketplace. A convenient destination for practical online services in Tanzania.</p>
             </div>
             <div className="footer-links"><a href="#services">Services</a><a href="#how-it-works">How it works</a><a href="#about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
