@@ -199,3 +199,22 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 .admin-footer span{color:#a07b36}
 @media(max-width:1050px){.admin-shell{grid-template-columns:210px 1fr}.admin-content{padding:28px 22px}.admin-stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.admin-shell{display:block}.admin-sidebar{position:static;height:auto;padding:15px}.admin-brand{padding:0 5px 14px}.admin-side-label,.admin-sidebar-bottom{display:none}.admin-nav{display:flex;overflow-x:auto}.admin-nav button{width:auto;white-space:nowrap;padding:10px 12px}.admin-topbar{height:55px;padding:0 17px}.admin-content{padding:23px 15px}.admin-heading{align-items:flex-start;gap:12px;flex-direction:column}.admin-heading h1{font-size:25px}.admin-stats{gap:9px}.admin-stats article{padding:14px}.admin-stats strong{font-size:20px}.admin-panel{padding:15px}.admin-panel-head{align-items:flex-start;flex-direction:column}.admin-search{width:100%}.admin-bottom-grid{grid-template-columns:1fr}.admin-footer{flex-direction:column}}
+
+
+/* Admin dashboard link in the homepage footer */
+.footer-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+.footer-admin-btn:hover {
+  background: var(--green);
+  color: #fff;
+}
