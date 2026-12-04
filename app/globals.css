@@ -1144,3 +1144,117 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 @media (max-width: 600px) {
   .site-shell .experts-title { align-items: flex-start; flex-direction: column; gap: 2px; }
 }
+
+
+/* Phone-first refinements for public marketplace pages */
+@media (max-width: 600px) {
+  .site-shell .nav {
+    top: 8px;
+    width: calc(100% - 24px);
+    margin-bottom: -98px;
+    padding: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .site-shell .nav .brand { flex: 1 1 auto; min-width: 0; gap: 8px; font-size: 14px; }
+  .site-shell .nav .brand-mark { flex: 0 0 auto; width: 34px; height: 34px; }
+  .site-shell .nav-actions { display: flex; width: 100%; margin: 0; gap: 8px; }
+  .site-shell .nav-actions .nav-cta,
+  .site-shell .nav-actions .expert-join-btn {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .site-shell .nav-links {
+    display: flex;
+    order: 3;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+    color: #d5d0bd;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .site-shell .nav-links::-webkit-scrollbar { display: none; }
+  .site-shell .nav-links a {
+    flex: 0 0 auto;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid rgba(255,255,255,.13);
+    font-size: 11px;
+  }
+  .site-shell .nav-links a[href="/experts"] { padding: 8px 10px; }
+  .site-shell .hero { padding: 155px 0 72px; }
+  .site-shell .hero-grid { gap: 16px; }
+  .site-shell .hero h1 { font-size: clamp(38px, 11vw, 48px); line-height: 1.02; letter-spacing: -2.8px; }
+  .site-shell .eyebrow { max-width: 100%; font-size: 9px; letter-spacing: .5px; }
+  .site-shell .hero-copy { font-size: 14px; line-height: 1.7; }
+  .site-shell .hero-actions { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 22px; }
+  .site-shell .hero-actions a { width: 100%; min-height: 46px; }
+  .site-shell .hero-note { align-items: flex-start; font-size: 11px; line-height: 1.5; }
+  .site-shell .hero-art { min-height: 265px; margin: 0 -4px; }
+  .site-shell .art-orbit { width: min(245px, 76vw); height: min(245px, 76vw); }
+  .site-shell .art-card { width: min(260px, 82vw); padding: 20px; }
+  .site-shell .float-chip { max-width: 165px; padding: 9px 10px; font-size: 10px; }
+  .site-shell .float-chip.one { top: 8px; right: 0; }
+  .site-shell .float-chip.two { bottom: 8px; left: 0; }
+  .site-shell .trust-inner { gap: 12px; }
+  .site-shell .trust-item { font-size: 12px; }
+  .site-shell .section { padding: 48px 0; }
+  .site-shell .section h2 { font-size: clamp(27px, 8vw, 34px); letter-spacing: -1.3px; }
+  .site-shell .category-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .site-shell .category-row::-webkit-scrollbar { display: none; }
+  .site-shell .category-btn { flex: 0 0 auto; min-height: 40px; }
+  .site-shell .service-card { padding: 19px; }
+  .site-shell .cta-panel { padding: 23px 19px; }
+  .site-shell .cta-panel .secondary-btn { width: 100%; min-height: 44px; }
+  .site-shell .footer-links { gap: 14px 18px; }
+
+  .marketing-header { flex-wrap: wrap; gap: 12px; padding: 16px 0; }
+  .marketing-header .auth-brand { font-size: 14px; }
+  .marketing-header .brand-mark { width: 34px; height: 34px; }
+  .marketing-join { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 9px 10px; font-size: 9px; }
+  .marketing-hero { gap: 12px; padding-top: 38px; padding-bottom: 28px; }
+  .marketing-hero h1 { font-size: clamp(38px, 11vw, 48px); letter-spacing: -2.8px; overflow-wrap: anywhere; }
+  .marketing-hero-copy > p { font-size: 14px; }
+  .marketing-actions { display: grid; grid-template-columns: 1fr; margin-top: 22px; }
+  .marketing-actions a { min-height: 44px; }
+  .marketing-visual { min-height: 235px; }
+  .visual-ring { width: min(245px, 75vw); }
+  .visual-core { gap: 10px; padding: 18px; }
+  .visual-label { max-width: 48%; font-size: 7px; }
+  .label-top { top: 12px; }
+  .label-bottom { bottom: 14px; }
+  .marketing-card { min-height: 175px; padding: 18px; }
+  .marketing-footer div { flex-wrap: wrap; gap: 12px 18px; }
+
+  .directory-hero h1 { max-width: 100%; font-size: clamp(35px, 10vw, 48px); letter-spacing: -2.5px; }
+  .directory-page-card { padding: 15px; }
+  .profile-contact-card { padding: 19px; }
+  .profile-contact-card .detail-request { min-height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .container { width: calc(100% - 28px); }
+  .site-shell .nav { width: calc(100% - 20px); padding: 10px; }
+  .site-shell .nav-actions { gap: 6px; }
+  .site-shell .nav-actions .nav-cta,
+  .site-shell .nav-actions .expert-join-btn { font-size: 9px; }
+  .site-shell .hero h1 { font-size: 37px; }
+  .site-shell .art-card { width: 245px; }
+  .site-shell .float-chip { max-width: 145px; font-size: 9px; }
+}
+
+@media (hover: none) {
+  .site-shell .service-card:hover,
+  .marketing-card:hover,
+  .directory-page-card:hover { transform: none; }
+}
