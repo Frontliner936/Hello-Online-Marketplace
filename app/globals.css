@@ -1062,3 +1062,49 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
   .expert-profile-identity { align-items: flex-start; flex-direction: column; margin-top: 30px; }
   .profile-big-avatar { width: 65px; height: 65px; font-size: 18px; }
 }
+
+
+/* Standalone marketing pages */
+.marketing-page { min-height: 100vh; background: #050505; color: #f8f7ef; }
+.marketing-header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 23px 0; }
+.marketing-header nav { display: flex; gap: 28px; color: #aaa89c; font-size: 11px; font-weight: 800; }
+.marketing-header nav a:hover { color: var(--kalo-yellow); }
+.marketing-join { padding: 11px 14px; border: 1px solid rgba(255,209,47,.5); border-radius: 2px; color: var(--kalo-yellow); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.marketing-join:hover { background: var(--kalo-yellow); color: #080808; }
+.marketing-hero { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 50px; min-height: 600px; overflow: hidden; padding: 90px max(20px, calc((100% - 1160px) / 2)); border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,209,47,.16); background: radial-gradient(600px 420px at 8% 10%, rgba(255,209,47,.2), transparent 70%), radial-gradient(560px 380px at 93% 86%, rgba(105,59,255,.15), transparent 70%), #070706; }
+.marketing-hero-copy { position: relative; z-index: 2; }
+.marketing-kicker, .marketing-card > span { color: var(--kalo-yellow); font-size: 10px; font-weight: 900; letter-spacing: 1.8px; }
+.marketing-hero h1 { max-width: 650px; margin: 15px 0 17px; color: #fff; font-family: Manrope, sans-serif; font-size: clamp(46px, 7vw, 86px); letter-spacing: -5px; line-height: .98; }
+.marketing-hero h1 span { color: var(--kalo-yellow); }
+.marketing-hero-copy > p { max-width: 505px; margin: 0; color: #aaa89c; font-size: 15px; line-height: 1.75; }
+.marketing-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 30px; }
+.marketing-yellow-btn, .marketing-quiet-btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 17px; border-radius: 2px; font-size: 11px; font-weight: 800; }
+.marketing-yellow-btn { color: #17120a; background: var(--kalo-yellow); }
+.marketing-yellow-btn:hover { background: var(--kalo-yellow-hot); transform: translateY(-2px); }
+.marketing-quiet-btn { border: 1px solid rgba(255,255,255,.16); color: #aaa89c; background: rgba(255,255,255,.04); }
+.marketing-quiet-btn:hover { border-color: var(--kalo-yellow); color: var(--kalo-yellow); }
+.marketing-visual { position: relative; min-height: 390px; display: grid; place-items: center; }
+.visual-ring { position: absolute; width: min(390px, 85vw); aspect-ratio: 1; border: 1px solid rgba(255,209,47,.37); border-radius: 50%; box-shadow: 0 0 80px rgba(255,209,47,.16), inset 0 0 80px rgba(255,209,47,.07); }
+.visual-ring::before, .visual-ring::after { content: ''; position: absolute; inset: 35px; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; }
+.visual-ring::after { inset: 78px; border-color: rgba(255,209,47,.3); }
+.visual-core { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 27px 30px; border: 1px solid rgba(255,209,47,.38); border-radius: 3px; background: rgba(13,13,11,.87); box-shadow: 0 30px 70px rgba(0,0,0,.7); }
+.visual-core span { color: var(--kalo-yellow); font-family: Manrope, sans-serif; font-size: 74px; font-weight: 900; line-height: .75; }
+.visual-core small { color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 2px; line-height: 1.35; }
+.visual-label { position: absolute; z-index: 3; padding: 9px 11px; border: 1px solid rgba(255,255,255,.13); border-radius: 2px; color: #aaa89c; background: rgba(10,10,9,.86); font-size: 9px; font-weight: 800; letter-spacing: .8px; }
+.label-top { top: 34px; right: 0; }
+.label-bottom { bottom: 41px; left: 0; color: var(--kalo-yellow); }
+.marketing-orb { position: absolute; border-radius: 50%; filter: blur(16px); opacity: .55; }
+.marketing-orb-one { width: 90px; height: 90px; top: 17%; left: 52%; background: var(--kalo-yellow); }
+.marketing-orb-two { width: 140px; height: 140px; right: 5%; bottom: 5%; background: #723dff; }
+.marketing-cards { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 65px 0 85px; }
+.marketing-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.marketing-card { position: relative; min-height: 210px; padding: 21px; border: 1px solid rgba(255,255,255,.11); border-radius: 3px; background: #11110f; transition: .25s ease; }
+.marketing-card:hover { border-color: rgba(255,209,47,.55); transform: translateY(-5px); background: #19170e; }
+.marketing-card h2 { margin: 28px 0 10px; color: #fff; font-family: Manrope, sans-serif; font-size: 17px; letter-spacing: -.5px; }
+.marketing-card p { margin: 0; color: #99979a; font-size: 11px; line-height: 1.65; }
+.marketing-card i { position: absolute; right: 19px; bottom: 18px; color: var(--kalo-yellow); font-size: 18px; font-style: normal; }
+.marketing-footer { display: flex; justify-content: space-between; gap: 20px; width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 28px; border-top: 1px solid rgba(255,255,255,.1); color: #77766e; font-size: 10px; }
+.marketing-footer div { display: flex; gap: 22px; }
+.marketing-footer a:hover { color: var(--kalo-yellow); }
+@media (max-width: 850px) { .marketing-hero { grid-template-columns: 1fr; min-height: auto; padding-top: 65px; padding-bottom: 55px; } .marketing-visual { min-height: 300px; } .marketing-card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .marketing-header { width: calc(100% - 32px); } .marketing-header nav { display: none; } .marketing-join { margin-left: auto; } .marketing-hero { padding: 55px 17px 35px; } .marketing-hero h1 { font-size: 48px; letter-spacing: -3px; } .marketing-visual { min-height: 275px; } .visual-core { padding: 20px 22px; } .visual-core span { font-size: 55px; } .visual-label { font-size: 8px; } .marketing-cards { width: calc(100% - 32px); padding: 45px 0 60px; } .marketing-card-grid { grid-template-columns: 1fr; } .marketing-footer { width: calc(100% - 32px); flex-direction: column; } }

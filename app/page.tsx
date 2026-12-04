@@ -55,14 +55,14 @@ export default function Home() {
           <span>KALO <span style={{ color: "var(--green)" }}>EXPERTS</span></span>
         </a>
         <nav className="nav-links" aria-label="Main navigation">
-          <a href="#services">Services</a>
+          <a href="/services">Services</a>
           <a href="/experts">Watoa Huduma / Experts</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#about">About</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/about">About us</a>
         </nav>
         <div className="nav-actions">
           <a className="expert-join-btn" href="/expert-login">Join as expert <span aria-hidden="true">↗</span></a>
-          <a className="nav-cta" href="#services">Explore services <span aria-hidden="true">↗</span></a>
+          <a className="nav-cta" href="/services">Explore services <span aria-hidden="true">↗</span></a>
         </div>
       </header>
 
@@ -73,8 +73,8 @@ export default function Home() {
             <h1>KALO ONLINE<br /><span>EXPERTS.</span></h1>
             <p className="hero-copy">Get practical help with career documents, creative work and everyday document services — conveniently, in one place.</p>
             <div className="hero-actions">
-              <a className="primary-btn" href="#services">Explore our services <span aria-hidden="true">↗</span></a>
-              <a className="secondary-btn" href="#how-it-works">How it works</a>
+              <a className="primary-btn" href="/services">Explore our services <span aria-hidden="true">↗</span></a>
+              <a className="secondary-btn" href="/how-it-works">How it works</a>
             </div>
             <div className="hero-note"><span className="trust-icon">✓</span><span><strong>Simple and convenient</strong> · Support for customers in Tanzania</span></div>
           </div>
@@ -131,7 +131,7 @@ export default function Home() {
                 <p>{service.description}</p>
                 <div className="service-bottom">
                   <span className="service-tag">{service.category}</span>
-                  <a className="text-link" href="#ordering">Request service <span aria-hidden="true">→</span></a>
+                  <a className="text-link" href="/request">Request service <span aria-hidden="true">→</span></a>
                 </div>
               </article>
             ))}
@@ -177,7 +177,7 @@ export default function Home() {
               <h2>Useful services. One convenient place.</h2>
               <p>KALO ONLINE EXPERTS is being prepared for customers in Tanzania.<br />Online ordering and payments will be enabled in the next development stage.</p>
             </div>
-            <a className="secondary-btn" href="#services">Browse services ↗</a>
+            <a className="secondary-btn" href="/services">Browse services ↗</a>
           </div>
         </div>
       </section>
@@ -189,7 +189,7 @@ export default function Home() {
               <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO EXPERTS</span></a>
               <p>A convenient destination for practical online services in Tanzania.</p>
             </div>
-            <div className="footer-links"><a href="#services">Services</a><a href="#how-it-works">How it works</a><a href="#about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
+            <div className="footer-links"><a href="/services">Services</a><a href="/how-it-works">How it works</a><a href="/about">About us</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
           </div>
           <div className="footer-bottom">© {new Date().getFullYear()} KALO ONLINE EXPERTS. All rights reserved.</div>
         </div>
