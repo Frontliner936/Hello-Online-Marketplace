@@ -1,45 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { demoExperts, Expert, slugify } from "./experts/data";
-
-const services = [
-  { name: "ATS CV", category: "Career", icon: "▤", description: "A clear, professional CV structured to be easy for applicant tracking systems and recruiters to read." },
-  { name: "Cover Letter", category: "Career", icon: "✉", description: "A tailored cover letter that introduces your strengths and connects them to the role." },
-  { name: "Job Application Assistance", category: "Career", icon: "↗", description: "Practical support preparing and submitting job applications using the employer's stated process." },
-  { name: "Graphic Design", category: "Creative", icon: "✳", description: "Clean visual designs for business, events, social media and personal projects." },
-  { name: "NIDA Assistance", category: "Document Support", icon: "▣", description: "Guidance with the official NIDA process and help understanding the required steps and documents." },
-  { name: "TIN Application Assistance", category: "Document Support", icon: "⌑", description: "Guidance on the official TRA TIN application process and the information you may need." },
-  { name: "Birth Certificate Assistance", category: "Document Support", icon: "▧", description: "Guidance on the official birth registration and certificate application process." },
-  { name: "Ajira Portal Assistance", category: "Career", icon: "◎", description: "Help understanding registration, profile completion and application steps on the Ajira Portal." },
-  { name: "Business Profile", category: "Business", icon: "▥", description: "A polished business profile that explains your organisation, services and value." },
-  { name: "Document Typing", category: "Document Support", icon: "⌨", description: "Accurate typing and formatting for letters, reports, forms and other documents." },
-];
-
-const categories = ["All services", "Career", "Creative", "Document Support", "Business"];
-
 export default function Home() {
-  const [activeCategory, setActiveCategory] = useState("All services");
-  const [search, setSearch] = useState("");
-  const [experts, setExperts] = useState<Expert[]>(demoExperts);
-
-  useEffect(() => {
-    const saved = sessionStorage.getItem("kalo-registered-experts");
-    if (saved) {
-      const registered = JSON.parse(saved) as Expert[];
-      setExperts([...demoExperts, ...registered.filter((expert) => expert.name && !demoExperts.some((demo) => demo.email === expert.email))]);
-    }
-  }, []);
-
-  const filteredServices = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return services.filter((service) => {
-      const matchesCategory = activeCategory === "All services" || service.category === activeCategory;
-      const matchesSearch = !term || `${service.name} ${service.description} ${service.category}`.toLowerCase().includes(term);
-      return matchesCategory && matchesSearch;
-    });
-  }, [activeCategory, search]);
-
   return (
     <main className="site-shell">
       <div className="topbar">
@@ -98,87 +59,6 @@ export default function Home() {
           <div className="trust-item"><span className="trust-icon">◇</span> A range of useful services</div>
           <div className="trust-item"><span className="trust-icon">◷</span> Convenient online requests</div>
           <div className="trust-item"><span className="trust-icon">◎</span> Tanzania-focused support</div>
-        </div>
-      </section>
-
-      <section className="section" id="services">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <div className="section-kicker">WHAT WE CAN HELP WITH</div>
-              <h2>Explore our services</h2>
-              <p className="section-sub">Choose the service you need. We’re building a simple process to help you request support and follow your order.</p>
-            </div>
-            <label className="search-wrap">
-              <span aria-hidden="true">⌕</span>
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search services..." aria-label="Search services" />
-            </label>
-          </div>
-
-          <div className="category-row" aria-label="Filter services by category">
-            {categories.map((category) => (
-              <button key={category} className={`category-btn ${activeCategory === category ? "active" : ""}`} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category}>
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className="service-grid">
-            {filteredServices.map((service) => (
-              <article className="service-card" key={service.name}>
-                <div className="service-icon" aria-hidden="true">{service.icon}</div>
-                <h3>{service.name}</h3>
-                <p>{service.description}</p>
-                <div className="service-bottom">
-                  <span className="service-tag">{service.category}</span>
-                  <a className="text-link" href="/request">Request service <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-            ))}
-            {filteredServices.length === 0 && <div className="empty-state">No services match that search. Try another keyword or category.</div>}
-          </div>
-        </div>
-      </section>
-
-      <section className="section experts-section" id="experts">
-        <div className="container">
-          <div className="section-head experts-heading">
-            <div>
-              <div className="section-kicker">FIND THE RIGHT PERSON</div>
-              <h2 className="experts-title">Watoa Huduma <span>/ Experts</span></h2>
-              <p className="section-sub">Browse registered experts, compare their prices, and choose the service or teaching offer that fits your needs.</p>
-            </div>
-            <a className="experts-count" href="/experts">{experts.length} registered experts · View all ↗</a>
-          </div>
-          <div className="experts-grid">
-            {experts.map((expert) => <a className="expert-directory-card" href={`/experts/${slugify(expert.name)}`} key={`${expert.name}-${expert.email}`}><span className="directory-avatar">{expert.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span><span className="directory-card-main"><strong>{expert.name}</strong><small>{expert.skills.slice(0, 3).join(" · ") || "Registered KALO expert"}</small><span className="directory-card-meta">{expert.offeredServices.length} services · {expert.teachingServices.length} teaching offers</span></span><span className="directory-arrow">↗</span></a>)}
-          </div>
-          <a className="directory-main-link" href="/experts">See all Watoa Huduma / Experts →</a>
-        </div>
-      </section>
-
-      <section className="section how-section" id="how-it-works">
-        <div className="container">
-          <div className="section-kicker">A SIMPLE PROCESS</div>
-          <h2>Getting started is easy</h2>
-          <p className="section-sub">The marketplace is being built to make service requests clear from the first step to delivery.</p>
-          <div className="steps-grid">
-            <article className="step"><div className="step-num">01</div><h3>Choose a service</h3><p>Explore the catalogue and identify the service that matches what you need.</p></article>
-            <article className="step"><div className="step-num">02</div><h3>Send your request</h3><p>Share the details and any documents needed for the selected service.</p></article>
-            <article className="step"><div className="step-num">03</div><h3>Track the progress</h3><p>Follow your request and receive the completed work through your customer account.</p></article>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="about">
-        <div className="container">
-          <div className="cta-panel" id="ordering">
-            <div>
-              <h2>Useful services. One convenient place.</h2>
-              <p>KALO ONLINE EXPERTS is being prepared for customers in Tanzania.<br />Online ordering and payments will be enabled in the next development stage.</p>
-            </div>
-            <a className="secondary-btn" href="/services">Browse services ↗</a>
-          </div>
         </div>
       </section>
 
