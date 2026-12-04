@@ -49,13 +49,13 @@ export default function Home() {
             <a href="/how-it-works" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">✓</span><span>How it works</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <a href="/about" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">i</span><span>About us</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <div className="site-menu-divider" role="separator" />
-            <a href="/expert-login" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">✦</span><span>JIUNGE MTOA HUDUMA</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
+            <a href="/expert-login" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">✦</span><span>JIUNGE KAMA MTOA HUDUMA</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <a href="/expert-login?mode=signin" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">↪</span><span>INGIA MTOA HUDUMA</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <a href="/admin" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">▣</span><span>Admin Dashboard</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
           </nav>
         </div>
         <div className="nav-actions">
-          <a className="expert-join-btn" href="/expert-login">JIUNGE MTOA HUDUMA</a>
+          <a className="expert-join-btn" href="/expert-login">JIUNGE KAMA MTOA HUDUMA</a>
           <a className="sign-in-btn" href="/expert-login?mode=signin">INGIA MTOA HUDUMA</a>
         </div>
       </header>
@@ -99,7 +99,7 @@ export default function Home() {
               <a className="brand" href="#"><span className="brand-mark">K</span><span>KALO EXPERTS</span></a>
               <p>A convenient destination for practical online services in Tanzania.</p>
             </div>
-            <div className="footer-links"><a href="/services">Services</a><a href="/experts">TAZAMA WATOA HUDUMA</a><a href="/how-it-works">How it works</a><a href="/about">About us</a><a href="/expert-login">JIUNGE MTOA HUDUMA</a><a href="/expert-login?mode=signin">INGIA MTOA HUDUMA</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
+            <div className="footer-links"><a href="/services">Services</a><a href="/experts">TAZAMA WATOA HUDUMA</a><a href="/how-it-works">How it works</a><a href="/about">About us</a><a href="/expert-login">JIUNGE KAMA MTOA HUDUMA</a><a href="/expert-login?mode=signin">INGIA MTOA HUDUMA</a><a className="footer-admin-btn" href="/admin">Admin Dashboard ↗</a></div>
           </div>
           <div className="footer-bottom">© {new Date().getFullYear()} KALO ONLINE EXPERTS. All rights reserved.</div>
         </div>

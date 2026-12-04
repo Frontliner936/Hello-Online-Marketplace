@@ -1332,6 +1332,12 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 
 /* Public all-services catalogue of expert offers */
 .public-services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.public-services-search-wrap { display: grid; gap: 8px; width: min(100%, 560px); margin: 0 0 22px; }
+.public-services-search-label { color: var(--kalo-yellow); font-size: 9px; font-weight: 900; letter-spacing: 1.2px; }
+.public-services-search { width: 100%; min-height: 48px; border: 1px solid rgba(255,255,255,.2); border-radius: 3px; outline: none; padding: 0 14px; color: #f8f7ef; background: #11110f; font: inherit; font-size: 13px; }
+.public-services-search:focus { border-color: var(--kalo-yellow); box-shadow: 0 0 0 3px rgba(255,209,47,.12); }
+.public-services-search::placeholder { color: #8b897f; }
+.public-services-search-count { color: #8b897f; font-size: 10px; }
 .public-service-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid rgba(255,255,255,.12); background: #11110f; }
 .public-service-type { color: var(--kalo-yellow); font-size: 9px; font-weight: 900; letter-spacing: 1.3px; text-transform: uppercase; }
 .public-service-card h3 { margin: 13px 0 7px; color: #fff; font-family: Manrope, sans-serif; font-size: 17px; }

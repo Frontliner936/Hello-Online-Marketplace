@@ -10,6 +10,7 @@ export default function ServicesPage() {
   const [experts, setExperts] = useState<Expert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -37,6 +38,14 @@ export default function ServicesPage() {
     ...expert.teachingServices.map((item) => ({ expert, name: item.name, price: item.price, type: "Teaching" as const })),
   ]), [experts]);
 
+  const filteredOffers = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    if (!query) return offers;
+    return offers.filter((offer) =>
+      `${offer.name} ${offer.expert.name} ${offer.type} ${offer.price}`.toLocaleLowerCase().includes(query),
+    );
+  }, [offers, searchQuery]);
+
   return (
     <main className="directory-page">
       <header className="directory-page-header">
@@ -51,11 +60,24 @@ export default function ServicesPage() {
         <div className="directory-total">{loading ? "Loading offers…" : `${offers.length} offer${offers.length === 1 ? "" : "s"}`}</div>
       </section>
       <section className="directory-list">
-        <div className="directory-list-heading"><div><span className="directory-kicker">SERVICES & PRICES</span><h2>Choose an offer</h2></div><a className="directory-outline-btn" href="/expert-login">JIUNGE MTOA HUDUMA</a></div>
+        <div className="directory-list-heading"><div><span className="directory-kicker">SERVICES & PRICES</span><h2>Choose an offer</h2></div><a className="directory-outline-btn" href="/expert-login">JIUNGE KAMA MTOA HUDUMA</a></div>
+        {!loading && !error && offers.length > 0 && <div className="public-services-search-wrap">
+          <label className="public-services-search-label" htmlFor="public-services-search">TAFUTA HUDUMA</label>
+          <input
+            className="public-services-search"
+            id="public-services-search"
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Tafuta huduma, bei au jina la mtoa huduma…"
+          />
+          <span className="public-services-search-count" aria-live="polite">Inaonyesha {filteredOffers.length} kati ya {offers.length} huduma</span>
+        </div>}
         {loading && <div className="directory-state" role="status">Loading registered experts’ offers…</div>}
         {error && <div className="directory-state directory-state-error" role="alert">{error}</div>}
         {!loading && !error && offers.length === 0 && <div className="directory-state">There are no published expert offers yet. Please check back soon.</div>}
-        {!loading && !error && offers.length > 0 && <div className="public-services-grid">{offers.map((offer, index) => (
+        {!loading && !error && offers.length > 0 && filteredOffers.length === 0 && <div className="directory-state" role="status">Hakuna huduma iliyopatikana kwa utafutaji huo. Jaribu neno jingine.</div>}
+        {!loading && !error && filteredOffers.length > 0 && <div className="public-services-grid">{filteredOffers.map((offer, index) => (
           <article className="public-service-card" key={`${offer.expert.userId}-${offer.type}-${offer.name}-${index}`}>
             <span className="public-service-type">{offer.type}</span>
             <h3>{offer.name}</h3>
