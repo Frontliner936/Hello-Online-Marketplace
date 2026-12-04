@@ -5,9 +5,11 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
+  const isExpertRoute = request.nextUrl.pathname.startsWith("/expert-dashboard");
 
   if (!url || !key) {
-    if (request.nextUrl.pathname.startsWith("/expert-dashboard")) {
+    if (isAdminRoute || isExpertRoute) {
       return NextResponse.redirect(new URL("/expert-login?error=auth_not_configured", request.url));
     }
     return response;
@@ -27,8 +29,9 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data, error } = await supabase.auth.getClaims();
-  if (request.nextUrl.pathname.startsWith("/expert-dashboard") && (error || !data?.claims)) {
-    const redirect = NextResponse.redirect(new URL("/expert-login", request.url));
+  if ((isExpertRoute || isAdminRoute) && (error || !data?.claims)) {
+    const destination = isAdminRoute ? "/expert-login?next=/admin" : "/expert-login";
+    const redirect = NextResponse.redirect(new URL(destination, request.url));
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
   }
@@ -39,6 +42,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/expert-dashboard/:path*",
+    "/admin/:path*",
     "/auth/callback",
   ],
 };

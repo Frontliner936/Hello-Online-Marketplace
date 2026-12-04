@@ -13,10 +13,13 @@ export default function ExpertLoginPage() {
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
+    if (query.get("next") === "/admin" || query.get("error") === "admin_required") setMode("signin");
     if (query.get("error") === "auth_not_configured") {
       setError("Authentication is not configured for this deployment yet. Please contact the site administrator.");
     } else if (query.get("error") === "confirmation") {
       setError("That confirmation link could not be verified. Please request a new sign-up email and try again.");
+    } else if (query.get("error") === "admin_required") {
+      setError("Your account is signed in but does not have administrator access.");
     }
   }, []);
 
@@ -52,7 +55,9 @@ export default function ExpertLoginPage() {
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
-        window.location.assign("/expert-dashboard");
+        const requestedNext = new URLSearchParams(window.location.search).get("next");
+        const destination = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/expert-dashboard";
+        window.location.assign(destination);
         return;
       }
     } catch (cause) {
