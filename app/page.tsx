@@ -64,7 +64,7 @@ export default function Home() {
         <div className="container hero-grid">
           <div className="hero-copy-block">
             <div className="hero-actions">
-              <a className="primary-btn" href="/experts">TAZAMA HUDUMA ZOTE</a>
+              <a className="primary-btn" href="/services">TAZAMA HUDUMA ZOTE</a>
               <a className="secondary-btn" href="/how-it-works">How it works</a>
             </div>
             <div className="hero-note"><span className="trust-icon">✓</span><span><strong>Simple and convenient</strong> · Support for customers in Tanzania</span></div>

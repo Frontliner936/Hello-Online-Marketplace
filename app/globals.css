@@ -1328,3 +1328,19 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
 /* Make expert names clear, accessible links to their detailed profiles. */
 .directory-expert-name { display: inline-block; color: inherit; font-weight: 800; text-decoration: none; }
 .directory-expert-name:hover, .directory-expert-name:focus-visible { color: var(--kalo-yellow); text-decoration: underline; text-underline-offset: 3px; }
+
+
+/* Public all-services catalogue of expert offers */
+.public-services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.public-service-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid rgba(255,255,255,.12); background: #11110f; }
+.public-service-type { color: var(--kalo-yellow); font-size: 9px; font-weight: 900; letter-spacing: 1.3px; text-transform: uppercase; }
+.public-service-card h3 { margin: 13px 0 7px; color: #fff; font-family: Manrope, sans-serif; font-size: 17px; }
+.public-service-price { color: var(--kalo-yellow); font-size: 15px; }
+.public-service-expert { display: grid; gap: 6px; margin-top: 19px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.1); }
+.public-service-expert > span { color: #77766e; font-size: 8px; font-weight: 800; letter-spacing: 1px; }
+.public-service-expert a { color: #f8f7ef; font-size: 11px; font-weight: 800; }
+.public-service-expert a:hover { color: var(--kalo-yellow); }
+.public-service-contact { display: inline-flex; align-self: flex-start; margin-top: 13px; padding: 9px 11px; border: 1px solid rgba(255,209,47,.35); color: var(--kalo-yellow); font-size: 10px; font-weight: 800; }
+.public-service-no-phone { margin-top: 13px; color: #8b897f; font-size: 10px; }
+@media (max-width: 850px) { .public-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .public-services-grid { grid-template-columns: 1fr; } }
