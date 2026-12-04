@@ -1,18 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { demoExperts, Expert, slugify } from "./data";
+import { createClient } from "../../lib/supabase/client";
+import { Expert, formatTzs, mapExpertDirectoryRecord } from "./data";
 
 export default function ExpertsPage() {
-  const [experts, setExperts] = useState<Expert[]>(demoExperts);
+  const [experts, setExperts] = useState<Expert[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const saved = sessionStorage.getItem("kalo-registered-experts");
-    if (saved) {
-      const registered = JSON.parse(saved) as Expert[];
-      setExperts([...demoExperts, ...registered.filter((expert) => expert.name && !demoExperts.some((demo) => demo.email === expert.email))]);
-    }
+    let active = true;
+    const loadExperts = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error: directoryError } = await supabase.rpc("get_expert_directory");
+        if (directoryError) throw directoryError;
+        const records = Array.isArray(data) ? data.map(mapExpertDirectoryRecord).filter((expert): expert is Expert => expert !== null) : [];
+        if (active) setExperts(records);
+      } catch {
+        if (active) setError("We couldn't load the shared expert directory. Please refresh the page or try again later.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void loadExperts();
+    return () => { active = false; };
   }, []);
 
-  return <main className="directory-page"><header className="directory-page-header"><a className="auth-brand" href="/" aria-label="KALO ONLINE EXPERTS home"><span className="brand-mark">K</span><span>KALO <b>EXPERTS</b></span></a><a className="directory-back" href="/">Back to home ↗</a></header><section className="directory-hero"><span className="directory-hero-mark">K</span><span className="directory-kicker">KALO ONLINE EXPERTS NETWORK</span><h1>TAZAMA WATOA HUDUMA</h1><p>Meet trusted service providers and teachers. Choose an expert to see their skills, services, and exact prices.</p><div className="directory-total">{experts.length} registered experts</div></section><section className="directory-list"><div className="directory-list-heading"><div><span className="directory-kicker">DISCOVER YOUR EXPERT</span><h2>Choose who can help you</h2></div><a className="directory-outline-btn" href="/expert-login">JIUNGE MTOA HUDUMA</a></div><div className="directory-page-grid">{experts.map((expert) => <a className="directory-page-card" href={`/experts/${slugify(expert.name)}`} key={`${expert.name}-${expert.email}`}><span className="directory-avatar">{expert.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span><span className="directory-page-card-body"><strong>{expert.name}</strong><small>{expert.skills.join(" · ") || "Registered KALO expert"}</small><span>{expert.offeredServices.length} services · {expert.teachingServices.length} teaching offers</span></span><b className="directory-page-arrow">→</b></a>)}</div></section></main>;
+  return <main className="directory-page"><header className="directory-page-header"><a className="auth-brand" href="/" aria-label="KALO ONLINE EXPERTS home"><span className="brand-mark">K</span><span>KALO <b>EXPERTS</b></span></a><a className="directory-back" href="/">Back to home ↗</a></header><section className="directory-hero"><span className="directory-hero-mark">K</span><span className="directory-kicker">KALO ONLINE EXPERTS NETWORK</span><h1>TAZAMA WATOA HUDUMA</h1><p>Meet registered service providers and teachers. Compare skills, services, teaching offers, and prices.</p><div className="directory-total">{loading ? "Loading registered experts…" : `${experts.length} registered expert${experts.length === 1 ? "" : "s"}`}</div></section><section className="directory-list"><div className="directory-list-heading"><div><span className="directory-kicker">DISCOVER YOUR EXPERT</span><h2>Choose who can help you</h2></div><a className="directory-outline-btn" href="/expert-login">JIUNGE MTOA HUDUMA</a></div>{error && <div className="directory-state directory-state-error" role="alert">{error}</div>}{!loading && !error && experts.length === 0 && <div className="directory-state">No expert profiles have been registered yet. Check back soon or join as an expert.</div>}<div className="directory-page-grid">{experts.map((expert) => <article className="directory-page-card" key={expert.userId}><div className="directory-expert-heading"><span className="directory-avatar">{expert.name.split(" ").map((part) => part[0]).slice(0, 2).join("") || "KE"}</span><div className="directory-page-card-body"><strong>{expert.name}</strong><small>{expert.skills.join(" · ") || "Skills not added yet"}</small><a className="directory-profile-link" href={`/experts/${expert.userId}`}>View full profile <span aria-hidden="true">→</span></a></div></div><div className="directory-offer-groups"><section><h3>Services & prices</h3>{expert.offeredServices.length ? expert.offeredServices.map((item, index) => <div className="directory-offer-row" key={`${item.name}-${index}`}><span>{item.name}</span><strong>{formatTzs(item.price)}</strong></div>) : <p className="directory-offer-empty">No service offers yet.</p>}</section><section><h3>Teaching & prices</h3>{expert.teachingServices.length ? expert.teachingServices.map((item, index) => <div className="directory-offer-row" key={`${item.name}-${index}`}><span>{item.name}</span><strong>{formatTzs(item.price)}</strong></div>) : <p className="directory-offer-empty">No teaching offers yet.</p>}</section></div><div className="directory-card-contact">{expert.canViewContacts ? <><span className="directory-contact-label">EXPERT CONTACT</span>{expert.phone ? <a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a> : <span>Phone not added</span>}{expert.email ? <a href={`mailto:${expert.email}`}>Email: {expert.email}</a> : <span>Email not added</span>}</> : <span>Phone and email are visible to registered experts.</span>}</div></article>)}</div></section></main>;
 }

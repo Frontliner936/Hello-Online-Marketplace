@@ -42,7 +42,7 @@ export default function ExpertLoginPage() {
           email,
           password,
           options: {
-            data: { full_name: name, phone },
+            data: { full_name: name, phone, account_type: "expert" },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=/expert-dashboard`,
           },
         });

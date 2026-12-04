@@ -18,6 +18,15 @@ type AdminMessage = { text: string; date: string };
 const emptyProfile: ExpertProfile = { name: "KALO Expert", email: "", phone: "", skills: [], services: [], offeredServices: [], teachingServices: [] };
 const money = (amount: number) => new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(amount);
 
+const stringItems = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean) : [];
+const catalogItems = (value: unknown): CatalogItem[] => Array.isArray(value) ? value.flatMap((entry) => {
+  if (!entry || typeof entry !== "object") return [];
+  const item = entry as { name?: unknown; price?: unknown };
+  const name = typeof item.name === "string" ? item.name.trim() : "";
+  const price = Number(item.price);
+  return name && Number.isFinite(price) && price > 0 ? [{ name, price }] : [];
+}) : [];
+
 export default function ExpertDashboardPage() {
   const [profile, setProfile] = useState<ExpertProfile>(emptyProfile);
   const [skills, setSkills] = useState("");
@@ -40,16 +49,31 @@ export default function ExpertDashboardPage() {
           const metadata = user.user_metadata ?? {};
           const saved = sessionStorage.getItem("kalo-expert-profile");
           const savedProfile = saved ? JSON.parse(saved) as Partial<ExpertProfile> : {};
+          const { data: remoteProfile, error: profileError } = await supabase.from("expert_profiles").select("full_name,phone,skills,offered_services,teaching_services").eq("user_id", user.id).maybeSingle();
+          if (profileError) throw profileError;
+          const remoteSkills = stringItems(remoteProfile?.skills);
+          const remoteServices = catalogItems(remoteProfile?.offered_services);
+          const remoteTeaching = catalogItems(remoteProfile?.teaching_services);
+          const remoteHasOffers = remoteSkills.length + remoteServices.length + remoteTeaching.length > 0;
+          const legacyHasOffers = (savedProfile.skills?.length || 0) + (savedProfile.offeredServices?.length || 0) + (savedProfile.teachingServices?.length || 0) > 0;
+          const importLegacy = !remoteHasOffers && legacyHasOffers;
           const next = {
             ...emptyProfile,
-            ...savedProfile,
-            name: String(metadata.full_name || savedProfile.name || user.email?.split("@")[0] || "KALO Expert"),
+            ...(importLegacy ? savedProfile : {}),
+            name: String(remoteProfile?.full_name || metadata.full_name || savedProfile.name || user.email?.split("@")[0] || "KALO Expert"),
             email: user.email || "",
-            phone: String(metadata.phone || savedProfile.phone || ""),
+            phone: String(remoteProfile?.phone || metadata.phone || savedProfile.phone || ""),
+            skills: remoteHasOffers ? remoteSkills : stringItems(savedProfile.skills),
+            offeredServices: remoteHasOffers ? remoteServices : catalogItems(savedProfile.offeredServices),
+            teachingServices: remoteHasOffers ? remoteTeaching : catalogItems(savedProfile.teachingServices),
           } as ExpertProfile;
           setProfile(next);
           setSkills(next.skills.join(", "));
           sessionStorage.setItem("kalo-expert-profile", JSON.stringify(next));
+          if (importLegacy) {
+            const { error: syncError } = await supabase.from("expert_profiles").upsert({ user_id: user.id, full_name: next.name, phone: next.phone, skills: next.skills, offered_services: next.offeredServices, teaching_services: next.teachingServices, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+            if (syncError && active) setNotice("Your older profile is still saved on this device, but could not yet sync to the shared directory.");
+          }
         }
       } catch {
         if (active) setNotice("We couldn't load your account details. Please refresh the page.");
@@ -74,9 +98,18 @@ export default function ExpertDashboardPage() {
   const persistProfile = (next: ExpertProfile) => {
     setProfile(next);
     sessionStorage.setItem("kalo-expert-profile", JSON.stringify(next));
-    const current = JSON.parse(sessionStorage.getItem("kalo-registered-experts") || "[]") as ExpertProfile[];
-    const others = current.filter((expert) => expert.email !== next.email || !next.email);
-    sessionStorage.setItem("kalo-registered-experts", JSON.stringify([...others, next]));
+    void (async () => {
+      try {
+        const supabase = createClient();
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error("Expert sign-in is required.");
+        const { error: syncError } = await supabase.from("expert_profiles").upsert({ user_id: user.id, full_name: next.name, phone: next.phone, skills: next.skills, offered_services: next.offeredServices, teaching_services: next.teachingServices, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+        if (syncError) throw syncError;
+      } catch {
+        setNotice("Your profile is saved on this device, but could not sync to the shared expert directory. Please try again.");
+      }
+    })();
   };
 
   const saveSkills = (event: FormEvent<HTMLFormElement>) => {
@@ -133,7 +166,7 @@ export default function ExpertDashboardPage() {
         <header className="expert-dashboard-topbar"><div><span className="expert-breadcrumb">Expert workspace /</span> <strong>{activeSection}</strong></div><div className="expert-top-actions"><span className={`expert-status ${profileReady ? "ready" : "pending"}`}>{profileReady ? "Profile active" : "Setup required"}</span><button type="button" onClick={signOut}>Sign out</button></div></header>
         <div className="expert-dashboard-content">
           <div className="expert-dashboard-heading"><div><span className="expert-kicker">WELCOME TO KALO ONLINE EXPERTS</span><h1>Hello, {profile.name.split(" ")[0] || "Expert"}</h1><p>Publish your expertise, prices, and teaching offers for clients to discover.</p></div><div className="expert-profile-chip"><div className="expert-avatar">{initials || "KE"}</div><span><strong>{profile.name}</strong><small>{profile.phone || "Phone not added"}</small></span></div></div>
-          {!profileReady && <section className="expert-required-banner"><span className="required-icon">!</span><div><strong>Complete your profile to receive clients</strong><p>Add your skills and at least one priced service. Your public expert listing will then be visible to customers.</p></div><button type="button" onClick={() => setActiveSection("My profile")}>Complete profile →</button></section>}
+          {!profileReady && <section className="expert-required-banner"><span className="required-icon">!</span><div><strong>Complete your profile to help clients choose you</strong><p>Every registered expert appears in the shared directory. Add your skills and priced offers so visitors can see exactly what you provide.</p></div><button type="button" onClick={() => setActiveSection("My profile")}>Complete profile →</button></section>}
           {notice && <div className="expert-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notification">×</button></div>}
 
           {activeSection === "Overview" && <>
