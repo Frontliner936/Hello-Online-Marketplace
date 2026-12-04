@@ -4,7 +4,21 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import { Expert, formatTzs, mapExpertDirectoryRecord } from "../experts/data";
 
-type PublicOffer = { expert: Expert; name: string; price: number; type: "Service" | "Teaching" };
+type PublicOffer = { expert: Expert; name: string; price: number; within?: string; type: "Service" | "Teaching" };
+type OfferGroup = { name: string; offers: PublicOffer[]; providerCount: number };
+
+function groupOffers(offers: PublicOffer[]): OfferGroup[] {
+  const groups = new Map<string, PublicOffer[]>();
+  offers.forEach((offer) => {
+    const key = offer.name.trim().toLocaleLowerCase();
+    groups.set(key, [...(groups.get(key) || []), offer]);
+  });
+  return Array.from(groups.values()).map((items) => ({
+    name: items[0].name,
+    offers: items,
+    providerCount: new Set(items.map((offer) => offer.expert.userId)).size,
+  }));
+}
 
 export default function ServicesPage() {
   const [experts, setExperts] = useState<Expert[]>([]);
@@ -34,17 +48,31 @@ export default function ServicesPage() {
   }, []);
 
   const offers = useMemo<PublicOffer[]>(() => experts.flatMap((expert) => [
-    ...expert.offeredServices.map((item) => ({ expert, name: item.name, price: item.price, type: "Service" as const })),
-    ...expert.teachingServices.map((item) => ({ expert, name: item.name, price: item.price, type: "Teaching" as const })),
+    ...expert.offeredServices.map((item) => ({ expert, name: item.name, price: item.price, within: item.within, type: "Service" as const })),
+    ...expert.teachingServices.map((item) => ({ expert, name: item.name, price: item.price, within: item.within, type: "Teaching" as const })),
   ]), [experts]);
 
   const filteredOffers = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     if (!query) return offers;
     return offers.filter((offer) =>
-      `${offer.name} ${offer.expert.name} ${offer.type} ${offer.price}`.toLocaleLowerCase().includes(query),
+      `${offer.name} ${offer.expert.name} ${offer.type} ${offer.price} ${offer.within || ""}`.toLocaleLowerCase().includes(query),
     );
   }, [offers, searchQuery]);
+  const serviceGroups = useMemo(() => groupOffers(filteredOffers.filter((offer) => offer.type === "Service")), [filteredOffers]);
+  const teachingGroups = useMemo(() => groupOffers(filteredOffers.filter((offer) => offer.type === "Teaching")), [filteredOffers]);
+
+  const renderGroups = (groups: OfferGroup[]) => <div className="public-service-groups">{groups.map((group) => (
+    <details className="public-service-category" key={group.name.toLocaleLowerCase()}>
+      <summary><span className="public-service-category-name">{group.name}</span><span className="public-service-provider-count">{group.providerCount} {group.providerCount === 1 ? "mtoa huduma" : "watoa huduma"}</span><span className="public-service-category-arrow" aria-hidden="true">⌄</span></summary>
+      <div className="public-service-providers">{group.offers.map((offer, index) => (
+        <article className="public-service-provider" key={`${offer.expert.userId}-${offer.name}-${index}`}>
+          <div className="public-service-provider-identity"><span className="public-service-provider-label">MTOA HUDUMA</span><a href={`/experts/${offer.expert.userId}`}>{offer.expert.name} ↗</a>{offer.expert.phone ? <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a> : <span className="public-service-no-phone">Namba haijawekwa</span>}</div>
+          <div className="public-service-provider-terms"><span><small>BEI</small><strong>{formatTzs(offer.price)}</strong></span><span><small>MUDA WA KUKAMILISHA</small><strong>{offer.within ? `Within ${offer.within}` : "Muda haujawekwa"}</strong></span></div>
+        </article>
+      ))}</div>
+    </details>
+  ))}</div>;
 
   return (
     <main className="directory-page">
@@ -77,15 +105,10 @@ export default function ServicesPage() {
         {error && <div className="directory-state directory-state-error" role="alert">{error}</div>}
         {!loading && !error && offers.length === 0 && <div className="directory-state">There are no published expert offers yet. Please check back soon.</div>}
         {!loading && !error && offers.length > 0 && filteredOffers.length === 0 && <div className="directory-state" role="status">Hakuna huduma iliyopatikana kwa utafutaji huo. Jaribu neno jingine.</div>}
-        {!loading && !error && filteredOffers.length > 0 && <div className="public-services-grid">{filteredOffers.map((offer, index) => (
-          <article className="public-service-card" key={`${offer.expert.userId}-${offer.type}-${offer.name}-${index}`}>
-            <span className="public-service-type">{offer.type}</span>
-            <h3>{offer.name}</h3>
-            <strong className="public-service-price">{formatTzs(offer.price)}</strong>
-            <div className="public-service-expert"><span>PROVIDED BY</span><a href={`/experts/${offer.expert.userId}`}>{offer.expert.name} <span aria-hidden="true">↗</span></a></div>
-            {offer.expert.phone ? <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Call {offer.expert.phone}</a> : <span className="public-service-no-phone">Expert has not added a phone number.</span>}
-          </article>
-        ))}</div>}
+        {!loading && !error && filteredOffers.length > 0 && <>
+          {serviceGroups.length > 0 && <section className="public-service-section"><div className="public-service-section-heading"><span className="directory-kicker">HUDUMA ZA KAWAIDA</span><h2>Chagua aina ya huduma</h2></div>{renderGroups(serviceGroups)}</section>}
+          {teachingGroups.length > 0 && <section className="public-service-section"><div className="public-service-section-heading"><span className="directory-kicker">HUDUMA ZA MAFUNZO</span><h2>Chagua huduma ya mafunzo</h2></div>{renderGroups(teachingGroups)}</section>}
+        </>}
       </section>
     </main>
   );
