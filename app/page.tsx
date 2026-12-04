@@ -49,7 +49,10 @@ export default function Home() {
           <a href="#how-it-works">How it works</a>
           <a href="#about">About</a>
         </nav>
-        <a className="nav-cta" href="#services">Explore services <span aria-hidden="true">↗</span></a>
+        <div className="nav-actions">
+          <a className="expert-join-btn" href="/expert-login">Join as expert <span aria-hidden="true">↗</span></a>
+          <a className="nav-cta" href="#services">Explore services <span aria-hidden="true">↗</span></a>
+        </div>
       </header>
 
       <section className="hero">
