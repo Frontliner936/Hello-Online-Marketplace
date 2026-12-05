@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import type { AdminExpert, AdminFeedback, AdminOffer } from "./types";
+import TestimonyManager from "./TestimonyManager";
 
-type Tab = "Overview" | "Services" | "Expert details" | "Expert feedback";
-const tabs: Tab[] = ["Overview", "Services", "Expert details", "Expert feedback"];
-const icons = ["▦", "◇", "♙", "✉"];
+type Tab = "Overview" | "Services" | "Expert details" | "Expert feedback" | "Testimony";
+const tabs: Tab[] = ["Overview", "Services", "Expert details", "Expert feedback", "Testimony"];
+const icons = ["▦", "◇", "♙", "✉", "★"];
 const today = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "long",
@@ -87,15 +88,17 @@ export default function AdminDashboard({ adminEmail, experts, feedback, dataErro
           </>}
 
           {tab === "Expert details" && <>
-            <div className="admin-filter-row"><label htmlFor="admin-expert-search">Search expert details</label><input id="admin-expert-search" className="admin-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, email or phone…" /></div>
+            <div className="admin-filter-row"><label htmlFor="admin-expert-search">Search expert details</label><input id="admin-expert-search" className="admin-search" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder="Name, email or phone…" /></div>
             <div className="admin-panel admin-table-panel"><div className="admin-panel-head"><div><h2>Expert details</h2><p>{filteredExperts.length} of {experts.length} experts</p></div></div>
               {filteredExperts.length ? <div className="admin-data-table-wrap"><table className="admin-data-table"><thead><tr><th>Name</th><th>Phone number</th><th>Email address</th><th>Offers</th></tr></thead><tbody>{filteredExperts.map((expert) => <tr key={expert.user_id}><td><strong>{expert.full_name || "KALO Expert"}</strong></td><td>{expert.phone || "Not provided"}</td><td>{expert.email || "Not provided"}</td><td>{normalizeOffers(expert.offered_services).length + normalizeOffers(expert.teaching_services).length}</td></tr>)}</tbody></table></div> : <p className="admin-empty">No expert details match this search.</p>}
             </div>
           </>}
 
           {tab === "Expert feedback" && <div className="admin-panel"><div className="admin-panel-head"><div><h2>Messages to KALO admin</h2><p>{feedback.length} message{feedback.length === 1 ? "" : "s"} from experts</p></div></div>
-            {feedback.length ? <div className="admin-feedback-list">{feedback.map((item) => <article className="admin-feedback-card" key={item.id}><div className="admin-feedback-meta"><div><strong>{item.expert_name}</strong><a href={`mailto:${item.expert_email || ""}`}>{item.expert_email || "Email not available"}</a></div><time dateTime={item.created_at}>{formatDate(item.created_at)}</time></div><p>{item.message}</p></article>)}</div> : <p className="admin-empty">No expert feedback has been received yet.</p>}
+            {feedback.length ? <div className="admin-feedback-list">{feedback.map((item) => <article className="admin-feedback-card" key={item.id}><div className="admin-feedback-meta"><div><strong>{item.expert_name}</strong><a href={`mailto:${item.expert_email || ""}`}>{item.expert_email || "Email not available"}</a></div><time dateTime={item.created_at}>{formatDate(item.created_at)}</time></div><p>{item.message}</p></article>)}</div> : <p className="admin-empty">No expert messages have been received yet.</p>}
           </div>}
+
+          {tab === "Testimony" && <TestimonyManager />}
 
           <footer className="admin-footer">© {new Date().getFullYear()} KALO ONLINE EXPERTS · Admin workspace <span>{dataError ? "Check Supabase admin setup" : "Live expert data connected"}</span></footer>
         </div>

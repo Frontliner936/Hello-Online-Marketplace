@@ -48,6 +48,7 @@ export default function Home() {
             <a href="/experts" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">♙</span><span>TAZAMA WATOA HUDUMA</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <a href="/how-it-works" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">✓</span><span>How it works</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <a href="/about" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">i</span><span>About us</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
+            <a href="/testimony" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">★</span><span>Testimony</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <div className="site-menu-divider" role="separator" />
             <a href="/expert-login?mode=signin" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">↪</span><span>INGIA MTOA HUDUMA</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
             <a href="/admin" onClick={() => setMenuOpen(false)}><span className="site-menu-icon" aria-hidden="true">▣</span><span>Admin Dashboard</span><span className="site-menu-arrow" aria-hidden="true">→</span></a>
@@ -63,6 +64,7 @@ export default function Home() {
           <div className="hero-copy-block">
             <div className="hero-actions">
               <a className="primary-btn" href="/services">TAZAMA HUDUMA ZOTE</a>
+              <a className="secondary-btn" href="/testimony">Testimony</a>
               <a className="secondary-btn" href="/how-it-works">How it works</a>
             </div>
             <div className="hero-note"><span className="trust-icon">✓</span><span><strong>Simple and convenient</strong> · Support for customers in Tanzania</span></div>
