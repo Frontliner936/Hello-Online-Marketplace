@@ -80,14 +80,12 @@ export default function ServicesPage() {
           <div className="public-service-provider-identity">
             <span className="public-service-provider-label">MTOA HUDUMA</span>
             <a href={`/experts/${offer.expert.userId}`}>{offer.expert.name} ↗</a>
-            {offer.expert.canViewContacts
-              ? offer.expert.phone
-                ? <>
-                    <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a>
-                    {getWhatsAppUrl(offer.expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(offer.expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${offer.expert.name} on WhatsApp`}>Chat via WhatsApp</a>}
-                  </>
-                : <span className="public-service-no-phone">Namba haijawekwa</span>
-              : <span className="public-service-no-phone">Use the request form to send your answers to the expert on WhatsApp.</span>}
+            {offer.expert.phone
+              ? <>
+                  <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a>
+                  {getWhatsAppUrl(offer.expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(offer.expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${offer.expert.name} on WhatsApp`}>Chat via WhatsApp</a>}
+                </>
+              : <span className="public-service-no-phone">Namba haijawekwa</span>}
             <button className="service-request-button" type="button" onClick={() => setSelectedOffer(offer)}>Jaza fomu ya ombi</button>
           </div>
           <div className="public-service-provider-terms"><span><small>BEI</small><strong>{formatTzs(offer.price)}</strong></span><span><small>MUDA WA KUKAMILISHA</small><strong>{offer.within ? `Within ${offer.within}` : "Muda haujawekwa"}</strong></span></div>
@@ -106,7 +104,7 @@ export default function ServicesPage() {
         <span className="directory-hero-mark" aria-hidden="true">K</span>
         <span className="directory-kicker">LIVE OFFERS FROM REGISTERED EXPERTS</span>
         <h1>TAZAMA HUDUMA ZOTE</h1>
-        <p>Browse services and teaching offers shared by registered experts, compare their prices, and open an expert profile. Contact details are shown to registered experts.</p>
+        <p>Browse services and teaching offers shared by registered experts, compare their prices, and open an expert profile. Expert contact details and WhatsApp chat are available to everyone.</p>
         <div className="directory-total">{loading ? "Loading offers…" : `${offers.length} offer${offers.length === 1 ? "" : "s"}`}</div>
       </section>
       <section className="directory-list">

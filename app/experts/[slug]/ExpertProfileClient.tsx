@@ -58,13 +58,9 @@ export default function ExpertProfileClient({ slug }: { slug: string }) {
       <section className="profile-contact-card">
         <div>
           <span className="directory-kicker">CONTACT THE EXPERT</span><h2>{expert.name}</h2>
-          {expert.canViewContacts
-            ? <div className="profile-contact-details">{expert.phone ? <><a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a>{getWhatsAppUrl(expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${expert.name} on WhatsApp`}>Chat via WhatsApp</a>}</> : <span>Phone not added</span>}{expert.email ? <a href={`mailto:${expert.email}`}>Email: {expert.email}</a> : <span>Email not added</span>}</div>
-            : <p>Phone and email are visible to registered experts.</p>}
+          <div className="profile-contact-details">{expert.phone ? <><a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a>{getWhatsAppUrl(expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${expert.name} on WhatsApp`}>Chat via WhatsApp</a>}</> : <span>Phone not added</span>}{expert.email ? <a href={`mailto:${expert.email}`}>Email: {expert.email}</a> : <span>Email not added</span>}</div>
         </div>
-        {expert.canViewContacts
-          ? <a className="expert-yellow-btn" href="/experts">Back to directory</a>
-          : <a className="expert-yellow-btn" href="/expert-login?mode=signin">Sign in as an expert</a>}
+        <a className="expert-yellow-btn" href="/experts">Back to directory</a>
       </section>
     </main>
   );
