@@ -373,6 +373,10 @@ h1,h2,h3 { font-family:Manrope,sans-serif; }
   --kalo-yellow-hot: #ffe36b;
   --kalo-text: #fffdf5;
   --kalo-muted: #9d9b90;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
   background: var(--kalo-black);
   color: var(--kalo-text);
 }
