@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import { getWhatsAppUrl } from "../../lib/whatsapp";
 import { Expert, formatTzs, mapExpertDirectoryRecord } from "../experts/data";
+import ServiceRequestForm from "./ServiceRequestForm";
 
-type PublicOffer = { expert: Expert; name: string; price: number; within?: string; type: "Service" | "Teaching" };
+type PublicOffer = { expert: Expert; name: string; price: number; within?: string; type: "Service" | "Teaching"; questions: string[] };
 type OfferGroup = { name: string; offers: PublicOffer[]; providerCount: number };
 
 function groupOffers(offers: PublicOffer[]): OfferGroup[] {
@@ -26,6 +27,7 @@ export default function ServicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedOffer, setSelectedOffer] = useState<PublicOffer | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -49,8 +51,8 @@ export default function ServicesPage() {
   }, []);
 
   const offers = useMemo<PublicOffer[]>(() => experts.flatMap((expert) => [
-    ...expert.offeredServices.map((item) => ({ expert, name: item.name, price: item.price, within: item.within, type: "Service" as const })),
-    ...expert.teachingServices.map((item) => ({ expert, name: item.name, price: item.price, within: item.within, type: "Teaching" as const })),
+    ...expert.offeredServices.map((item) => ({ expert, name: item.name, price: item.price, within: item.within, type: "Service" as const, questions: item.questions || [] })),
+    ...expert.teachingServices.map((item) => ({ expert, name: item.name, price: item.price, within: item.within, type: "Teaching" as const, questions: item.questions || [] })),
   ]), [experts]);
 
   const filteredOffers = useMemo(() => {
@@ -78,7 +80,8 @@ export default function ServicesPage() {
                     {getWhatsAppUrl(offer.expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(offer.expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${offer.expert.name} on WhatsApp`}>Chat via WhatsApp</a>}
                   </>
                 : <span className="public-service-no-phone">Namba haijawekwa</span>
-              : <span className="public-service-no-phone">Phone and email are visible to registered experts.</span>}
+              : <span className="public-service-no-phone">Use the request form to send your answers to the expert on WhatsApp.</span>}
+            <button className="service-request-button" type="button" onClick={() => setSelectedOffer(offer)}>Jaza fomu ya ombi</button>
           </div>
           <div className="public-service-provider-terms"><span><small>BEI</small><strong>{formatTzs(offer.price)}</strong></span><span><small>MUDA WA KUKAMILISHA</small><strong>{offer.within ? `Within ${offer.within}` : "Muda haujawekwa"}</strong></span></div>
         </article>
@@ -115,6 +118,7 @@ export default function ServicesPage() {
           {teachingGroups.length > 0 && <section className="public-service-section"><div className="public-service-section-heading"><span className="directory-kicker">HUDUMA ZA MAFUNZO</span><h2>Chagua huduma ya mafunzo</h2></div>{renderGroups(teachingGroups)}</section>}
         </>}
       </section>
+      {selectedOffer && <ServiceRequestForm offer={{ expertUserId: selectedOffer.expert.userId, expertName: selectedOffer.expert.name, name: selectedOffer.name, price: selectedOffer.price, within: selectedOffer.within, type: selectedOffer.type, questions: selectedOffer.questions }} onClose={() => setSelectedOffer(null)} />}
     </main>
   );
 }

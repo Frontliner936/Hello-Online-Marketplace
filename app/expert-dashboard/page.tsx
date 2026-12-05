@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 
-type CatalogItem = { name: string; price: number; within?: string };
+type CatalogItem = { name: string; price: number; within?: string; questions?: string[] };
 type ExpertProfile = {
   name: string;
   email: string;
@@ -21,11 +21,12 @@ const money = (amount: number) => new Intl.NumberFormat("en-TZ", { style: "curre
 const stringItems = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean) : [];
 const catalogItems = (value: unknown): CatalogItem[] => Array.isArray(value) ? value.flatMap((entry) => {
   if (!entry || typeof entry !== "object") return [];
-  const item = entry as { name?: unknown; price?: unknown; within?: unknown };
+  const item = entry as { name?: unknown; price?: unknown; within?: unknown; questions?: unknown };
   const name = typeof item.name === "string" ? item.name.trim() : "";
   const price = Number(item.price);
   const within = typeof item.within === "string" ? item.within.trim() : "";
-  return name && Number.isFinite(price) && price > 0 ? [{ name, price, within }] : [];
+  const questions = stringItems(item.questions);
+  return name && Number.isFinite(price) && price > 0 ? [{ name, price, within, questions }] : [];
 }) : [];
 
 export default function ExpertDashboardPage() {
@@ -36,9 +37,11 @@ export default function ExpertDashboardPage() {
   const [serviceName, setServiceName] = useState("");
   const [servicePrice, setServicePrice] = useState("");
   const [serviceWithin, setServiceWithin] = useState("");
+  const [serviceQuestions, setServiceQuestions] = useState("");
   const [teachingName, setTeachingName] = useState("");
   const [teachingPrice, setTeachingPrice] = useState("");
   const [teachingWithin, setTeachingWithin] = useState("");
+  const [teachingQuestions, setTeachingQuestions] = useState("");
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [sendingMessage, setSendingMessage] = useState(false);
@@ -150,14 +153,16 @@ export default function ExpertDashboardPage() {
     const name = kind === "service" ? serviceName.trim() : teachingName.trim();
     const price = Number(kind === "service" ? servicePrice : teachingPrice);
     const within = (kind === "service" ? serviceWithin : teachingWithin).trim();
+    const questions = (kind === "service" ? serviceQuestions : teachingQuestions).split(/\r?\n/).map((question) => question.trim()).filter(Boolean);
     if (!name || !price || price < 1) { setNotice("Enter a name and a valid price in TZS."); return; }
     if (!within) { setNotice("Add the Within timeframe for completing this offer."); return; }
+    if (questions.length > 20) { setNotice("Add no more than 20 request-form questions per offer."); return; }
     const key = kind === "service" ? "offeredServices" : "teachingServices";
-    const next = { ...profile, [key]: [...profile[key], { name, price, within }] } as ExpertProfile;
+    const next = { ...profile, [key]: [...profile[key], { name, price, within, questions }] } as ExpertProfile;
     setNotice("Saving offer to the shared directory…");
     const saved = await persistProfile(next);
     if (!saved) return;
-    if (kind === "service") { setServiceName(""); setServicePrice(""); setServiceWithin(""); } else { setTeachingName(""); setTeachingPrice(""); setTeachingWithin(""); }
+    if (kind === "service") { setServiceName(""); setServicePrice(""); setServiceWithin(""); setServiceQuestions(""); } else { setTeachingName(""); setTeachingPrice(""); setTeachingWithin(""); setTeachingQuestions(""); }
     setNotice(`${kind === "service" ? "Service" : "Teaching service"} saved at ${money(price)} and completed ${within}. It should now be visible publicly.`);
   };
 
@@ -174,6 +179,17 @@ export default function ExpertDashboardPage() {
     setNotice("Saving completion timeframe…");
     if (!await persistProfile({ ...profile, [key]: updatedItems })) return false;
     setNotice("Completion timeframe saved to the shared directory.");
+    return true;
+  };
+
+  const updateCatalogQuestions = async (kind: "service" | "teaching", index: number, questionText: string): Promise<boolean> => {
+    const questions = questionText.split(/\r?\n/).map((question) => question.trim()).filter(Boolean);
+    if (questions.length > 20) { setNotice("Add no more than 20 request-form questions per offer."); return false; }
+    const key = kind === "service" ? "offeredServices" : "teachingServices";
+    const updatedItems = profile[key].map((item, itemIndex) => itemIndex === index ? { ...item, questions } : item);
+    setNotice("Saving customer request questions…");
+    if (!await persistProfile({ ...profile, [key]: updatedItems })) return false;
+    setNotice(questions.length ? "Customer request questions saved." : "Customer request questions cleared.");
     return true;
   };
 
@@ -264,10 +280,10 @@ export default function ExpertDashboardPage() {
           {activeSection === "Add skills" && <section className="expert-panel expert-profile-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">SKILLS PROFILE</span><h2>Add skills</h2><p className="expert-muted">Separate skills with commas. These help KALO match you with the right clients.</p></div><span className={`expert-panel-pill ${profile.skills.length ? "ready" : "pending"}`}>{profile.skills.length ? `${profile.skills.length} listed` : "Required"}</span></div><form className="expert-profile-form" onSubmit={saveSkills}><label>Skills you have <span>Examples: CV writing, photography, bookkeeping, web design</span><input value={skills} onChange={(event) => setSkills(event.target.value)} placeholder="e.g. CV writing, graphic design, translation" required /></label><button className="expert-yellow-btn" type="submit">Save skills ↗</button></form></section>}
 
           {activeSection === "My services" && <section className="expert-services-workspace">
-            <div className="expert-catalog-grid"><CatalogPanel title="Add service and specific price" kicker="SERVICE OFFER" name={serviceName} price={servicePrice} within={serviceWithin} setName={setServiceName} setPrice={setServicePrice} setWithin={setServiceWithin} onAdd={() => addCatalogItem("service")} placeholder="e.g. Logo design" /></div>
-            <div className="expert-panel expert-catalog-list"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR SERVICE CATALOGUE</span><h2>Services offered</h2><p className="expert-muted">Customers will see the price and completion timeframe on your public listing.</p></div><span className="expert-panel-pill">{profile.offeredServices.length} services</span></div>{profile.offeredServices.length ? <div className="expert-offer-list">{profile.offeredServices.map((item, index) => <OfferRow key={`${item.name}-${index}`} item={item} onRemove={() => removeCatalogItem("service", index)} onUpdateWithin={(within) => updateCatalogWithin("service", index, within)} />)}</div> : <div className="expert-small-empty">No priced services added yet.</div>}</div>
-            <div className="expert-catalog-grid"><CatalogPanel title="Add Teaching Service and specific price" kicker="TEACHING OFFER" name={teachingName} price={teachingPrice} within={teachingWithin} setName={setTeachingName} setPrice={setTeachingPrice} setWithin={setTeachingWithin} onAdd={() => addCatalogItem("teaching")} placeholder="e.g. Learn Canva design" /></div>
-            <div className="expert-panel expert-catalog-list"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR TEACHING CATALOGUE</span><h2>Teaching services offered</h2><p className="expert-muted">Add the price and completion timeframe for each teaching offer.</p></div><span className="expert-panel-pill">{profile.teachingServices.length} teaching</span></div>{profile.teachingServices.length ? <div className="expert-offer-list">{profile.teachingServices.map((item, index) => <OfferRow key={`${item.name}-${index}`} item={item} onRemove={() => removeCatalogItem("teaching", index)} onUpdateWithin={(within) => updateCatalogWithin("teaching", index, within)} />)}</div> : <div className="expert-small-empty">No teaching services added yet.</div>}</div>
+            <div className="expert-catalog-grid"><CatalogPanel title="Add service and specific price" kicker="SERVICE OFFER" name={serviceName} price={servicePrice} within={serviceWithin} questions={serviceQuestions} setName={setServiceName} setPrice={setServicePrice} setWithin={setServiceWithin} setQuestions={setServiceQuestions} onAdd={() => addCatalogItem("service")} placeholder="e.g. Logo design" /></div>
+            <div className="expert-panel expert-catalog-list"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR SERVICE CATALOGUE</span><h2>Services offered</h2><p className="expert-muted">Customers will see the price, completion time, and request questions on your listing.</p></div><span className="expert-panel-pill">{profile.offeredServices.length} services</span></div>{profile.offeredServices.length ? <div className="expert-offer-list">{profile.offeredServices.map((item, index) => <OfferRow key={`${item.name}-${index}`} item={item} onRemove={() => removeCatalogItem("service", index)} onUpdateWithin={(within) => updateCatalogWithin("service", index, within)} onUpdateQuestions={(questions) => updateCatalogQuestions("service", index, questions)} />)}</div> : <div className="expert-small-empty">No priced services added yet.</div>}</div>
+            <div className="expert-catalog-grid"><CatalogPanel title="Add Teaching Service and specific price" kicker="TEACHING OFFER" name={teachingName} price={teachingPrice} within={teachingWithin} questions={teachingQuestions} setName={setTeachingName} setPrice={setTeachingPrice} setWithin={setTeachingWithin} setQuestions={setTeachingQuestions} onAdd={() => addCatalogItem("teaching")} placeholder="e.g. Learn Canva design" /></div>
+            <div className="expert-panel expert-catalog-list"><div className="expert-panel-heading"><div><span className="expert-kicker">YOUR TEACHING CATALOGUE</span><h2>Teaching services offered</h2><p className="expert-muted">Add the price, completion time, and request questions for each teaching offer.</p></div><span className="expert-panel-pill">{profile.teachingServices.length} teaching</span></div>{profile.teachingServices.length ? <div className="expert-offer-list">{profile.teachingServices.map((item, index) => <OfferRow key={`${item.name}-${index}`} item={item} onRemove={() => removeCatalogItem("teaching", index)} onUpdateWithin={(within) => updateCatalogWithin("teaching", index, within)} onUpdateQuestions={(questions) => updateCatalogQuestions("teaching", index, questions)} />)}</div> : <div className="expert-small-empty">No teaching services added yet.</div>}</div>
           </section>}
 
           {activeSection === "Message KALO admin" && <section className="expert-dashboard-grid expert-message-grid"><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">DIRECT SUPPORT</span><h2>Message KALO admin</h2><p className="expert-muted">Ask about assignments, pricing, payments, or account support.</p></div></div><form className="expert-message-form" onSubmit={sendMessage}><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message to KALO admin..." rows={6} required /><button className="expert-yellow-btn" type="submit" disabled={sendingMessage}>{sendingMessage ? "Sending…" : "Send message ↗"}</button></form></section><section className="expert-panel"><div className="expert-panel-heading"><div><span className="expert-kicker">MESSAGE HISTORY</span><h2>Previous messages</h2></div></div>{messages.length ? <div className="expert-message-list">{messages.map((item) => <article key={item.id}><span>{new Date(item.created_at).toLocaleString("en-TZ", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dar_es_Salaam" })}</span><p>{item.message}</p></article>)}</div> : <div className="expert-small-empty">No messages yet. KALO admin is here to help.</div>}</section></section>}
@@ -278,16 +294,33 @@ export default function ExpertDashboardPage() {
   );
 }
 
-function CatalogPanel({ title, kicker, name, price, within, setName, setPrice, setWithin, onAdd, placeholder }: { title: string; kicker: string; name: string; price: string; within: string; setName: (value: string) => void; setPrice: (value: string) => void; setWithin: (value: string) => void; onAdd: () => void; placeholder: string }) {
-  return <section className="expert-panel expert-catalog-form"><div className="expert-panel-heading"><div><span className="expert-kicker">{kicker}</span><h2>{title}</h2><p className="expert-muted">Set the price and how long the work takes.</p></div><span className="expert-panel-number">₮</span></div><label>Offer name<input value={name} onChange={(event) => setName(event.target.value)} placeholder={placeholder} /></label><label>Specific price (TZS)<input type="number" min="1" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="35000" /></label><label>Within (completion time)<input value={within} onChange={(event) => setWithin(event.target.value)} placeholder="e.g. 2 days, 1 week" /></label><button className="expert-yellow-btn" type="button" onClick={onAdd}>Add to public listing ↗</button></section>;
+function CatalogPanel({ title, kicker, name, price, within, questions, setName, setPrice, setWithin, setQuestions, onAdd, placeholder }: { title: string; kicker: string; name: string; price: string; within: string; questions: string; setName: (value: string) => void; setPrice: (value: string) => void; setWithin: (value: string) => void; setQuestions: (value: string) => void; onAdd: () => void; placeholder: string }) {
+  return (
+    <section className="expert-panel expert-catalog-form">
+      <div className="expert-panel-heading"><div><span className="expert-kicker">{kicker}</span><h2>{title}</h2><p className="expert-muted">Set the price, completion time, and questions customers should answer.</p></div><span className="expert-panel-number">₮</span></div>
+      <label>Offer name<input value={name} onChange={(event) => setName(event.target.value)} placeholder={placeholder} /></label>
+      <label>Specific price (TZS)<input type="number" min="1" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="35000" /></label>
+      <label>Within (completion time)<input value={within} onChange={(event) => setWithin(event.target.value)} placeholder="e.g. 2 days, 1 week" /></label>
+      <label>Customer request form questions <span>Write one question per line. Customers will answer each question.</span><textarea className="expert-question-textarea" value={questions} onChange={(event) => setQuestions(event.target.value)} placeholder={"For CV writing, for example:\nFull name\nEducation and work experience"} rows={5} maxLength={3000} /></label>
+      <button className="expert-yellow-btn" type="button" onClick={onAdd}>Add to public listing ↗</button>
+    </section>
+  );
 }
 
-function OfferRow({ item, onRemove, onUpdateWithin }: { item: CatalogItem; onRemove: () => void; onUpdateWithin: (within: string) => Promise<boolean> }) {
+function OfferRow({ item, onRemove, onUpdateWithin, onUpdateQuestions }: { item: CatalogItem; onRemove: () => void; onUpdateWithin: (within: string) => Promise<boolean>; onUpdateQuestions: (questions: string) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false);
   const [within, setWithin] = useState(item.within || "");
+  const [editingQuestions, setEditingQuestions] = useState(false);
+  const [questionText, setQuestionText] = useState((item.questions || []).join("\n"));
   const saveWithin = async () => {
     if (!within.trim()) return;
     if (await onUpdateWithin(within)) setEditing(false);
   };
-  return <div className="expert-offer-row"><div className="expert-offer-row-main"><strong>{item.name}</strong><span>Within: {item.within || "Not set yet"}</span>{editing && <div className="expert-offer-duration-edit"><input aria-label={`Within for ${item.name}`} value={within} onChange={(event) => setWithin(event.target.value)} placeholder="e.g. 2 days, 1 week" /><button type="button" onClick={saveWithin}>Save</button><button type="button" onClick={() => { setWithin(item.within || ""); setEditing(false); }}>Cancel</button></div>}</div><b>{money(item.price)}</b>{!editing && <button className="expert-offer-time-button" type="button" onClick={() => setEditing(true)}>{item.within ? "Edit Within" : "Add Within"}</button>}<button type="button" onClick={onRemove} aria-label={`Remove ${item.name}`}>×</button></div>;
+  const saveQuestions = async () => {
+    if (await onUpdateQuestions(questionText)) setEditingQuestions(false);
+  };
+  return <>
+    <div className="expert-offer-row"><div className="expert-offer-row-main"><strong>{item.name}</strong><span>Within: {item.within || "Not set yet"} · {(item.questions || []).length} form questions</span>{editing && <div className="expert-offer-duration-edit"><input aria-label={`Within for ${item.name}`} value={within} onChange={(event) => setWithin(event.target.value)} placeholder="e.g. 2 days, 1 week" /><button type="button" onClick={saveWithin}>Save</button><button type="button" onClick={() => { setWithin(item.within || ""); setEditing(false); }}>Cancel</button></div>}</div><b>{money(item.price)}</b>{!editing && <button className="expert-offer-time-button" type="button" onClick={() => setEditing(true)}>{item.within ? "Edit Within" : "Add Within"}</button>}<button className="expert-offer-time-button" type="button" onClick={() => { setQuestionText((item.questions || []).join("\n")); setEditingQuestions((open) => !open); }}>{editingQuestions ? "Close questions" : item.questions?.length ? "Edit questions" : "Add form questions"}</button><button type="button" onClick={onRemove} aria-label={`Remove ${item.name}`}>×</button></div>
+    {editingQuestions && <div className="expert-offer-question-editor"><label>Customer request form questions <span>Write one question per line, up to 20 questions.</span><textarea className="expert-question-textarea" value={questionText} onChange={(event) => setQuestionText(event.target.value)} rows={5} maxLength={3000} /></label><div className="expert-offer-question-actions"><button className="expert-yellow-btn" type="button" onClick={saveQuestions}>Save questions</button><button className="expert-offer-time-button" type="button" onClick={() => { setQuestionText((item.questions || []).join("\n")); setEditingQuestions(false); }}>Cancel</button></div></div>}
+  </>;
 }

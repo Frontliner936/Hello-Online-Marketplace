@@ -1,4 +1,4 @@
-export type CatalogItem = { name: string; price: number; within?: string };
+export type CatalogItem = { name: string; price: number; within?: string; questions?: string[] };
 
 export type Expert = {
   userId: string;
@@ -26,11 +26,12 @@ function normalizeCatalogItems(value: unknown): CatalogItem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     if (!entry || typeof entry !== "object") return [];
-    const item = entry as { name?: unknown; price?: unknown; within?: unknown };
+    const item = entry as { name?: unknown; price?: unknown; within?: unknown; questions?: unknown };
     const name = typeof item.name === "string" ? item.name.trim() : "";
     const price = Number(item.price);
     const within = typeof item.within === "string" ? item.within.trim() : "";
-    return name && Number.isFinite(price) && price > 0 ? [{ name, price, within }] : [];
+    const questions = Array.isArray(item.questions) ? item.questions.filter((question): question is string => typeof question === "string").map((question) => question.trim()).filter(Boolean) : [];
+    return name && Number.isFinite(price) && price > 0 ? [{ name, price, within, questions }] : [];
   });
 }
 
