@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "../../../lib/supabase/client";
+import { getWhatsAppUrl } from "../../../lib/whatsapp";
 import { Expert, formatTzs, mapExpertDirectoryRecord } from "../data";
 
 export default function ExpertProfileClient({ slug }: { slug: string }) {
@@ -58,7 +59,7 @@ export default function ExpertProfileClient({ slug }: { slug: string }) {
         <div>
           <span className="directory-kicker">CONTACT THE EXPERT</span><h2>{expert.name}</h2>
           {expert.canViewContacts
-            ? <div className="profile-contact-details">{expert.phone ? <a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a> : <span>Phone not added</span>}{expert.email ? <a href={`mailto:${expert.email}`}>Email: {expert.email}</a> : <span>Email not added</span>}</div>
+            ? <div className="profile-contact-details">{expert.phone ? <><a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a>{getWhatsAppUrl(expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${expert.name} on WhatsApp`}>Chat via WhatsApp</a>}</> : <span>Phone not added</span>}{expert.email ? <a href={`mailto:${expert.email}`}>Email: {expert.email}</a> : <span>Email not added</span>}</div>
             : <p>Phone and email are visible to registered experts.</p>}
         </div>
         {expert.canViewContacts

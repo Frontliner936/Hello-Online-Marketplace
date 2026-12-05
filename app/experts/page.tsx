@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import { getWhatsAppUrl } from "../../lib/whatsapp";
 import { Expert, formatTzs, mapExpertDirectoryRecord } from "./data";
 
 export default function ExpertsPage() {
@@ -72,7 +73,7 @@ export default function ExpertsPage() {
               <div className="directory-card-contact">
                 {expert.canViewContacts ? <>
                   <span className="directory-contact-label">EXPERT CONTACT</span>
-                  {expert.phone ? <a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a> : <span>Phone not added</span>}
+                  {expert.phone ? <><a href={`tel:${expert.phone}`}>Phone: {expert.phone}</a>{getWhatsAppUrl(expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${expert.name} on WhatsApp`}>Chat via WhatsApp</a>}</> : <span>Phone not added</span>}
                   {expert.email ? <a href={`mailto:${expert.email}`}>Email: {expert.email}</a> : <span>Email not added</span>}
                 </> : <span>Phone and email are visible to registered experts.</span>}
               </div>

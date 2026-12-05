@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import { getWhatsAppUrl } from "../../lib/whatsapp";
 import { Expert, formatTzs, mapExpertDirectoryRecord } from "../experts/data";
 
 type PublicOffer = { expert: Expert; name: string; price: number; within?: string; type: "Service" | "Teaching" };
@@ -72,7 +73,10 @@ export default function ServicesPage() {
             <a href={`/experts/${offer.expert.userId}`}>{offer.expert.name} ↗</a>
             {offer.expert.canViewContacts
               ? offer.expert.phone
-                ? <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a>
+                ? <>
+                    <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a>
+                    {getWhatsAppUrl(offer.expert.phone) && <a className="whatsapp-chat-link" href={getWhatsAppUrl(offer.expert.phone)!} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${offer.expert.name} on WhatsApp`}>Chat via WhatsApp</a>}
+                  </>
                 : <span className="public-service-no-phone">Namba haijawekwa</span>
               : <span className="public-service-no-phone">Phone and email are visible to registered experts.</span>}
           </div>
