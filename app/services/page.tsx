@@ -7,7 +7,7 @@ import { Expert, formatTzs, mapExpertDirectoryRecord } from "../experts/data";
 import ServiceRequestForm from "./ServiceRequestForm";
 
 type PublicOffer = { expert: Expert; name: string; price: number; within?: string; type: "Service" | "Teaching"; questions: string[] };
-type OfferGroup = { name: string; offers: PublicOffer[]; providerCount: number };
+type OfferGroup = { name: string; offers: PublicOffer[]; providerCount: number; startingPrice: number; hasPriceRange: boolean };
 
 function groupOffers(offers: PublicOffer[]): OfferGroup[] {
   const groups = new Map<string, PublicOffer[]>();
@@ -19,6 +19,8 @@ function groupOffers(offers: PublicOffer[]): OfferGroup[] {
     name: items[0].name,
     offers: items,
     providerCount: new Set(items.map((offer) => offer.expert.userId)).size,
+    startingPrice: Math.min(...items.map((offer) => offer.price)),
+    hasPriceRange: new Set(items.map((offer) => offer.price)).size > 1,
   }));
 }
 
@@ -67,7 +69,12 @@ export default function ServicesPage() {
 
   const renderGroups = (groups: OfferGroup[]) => <div className="public-service-groups">{groups.map((group) => (
     <details className="public-service-category" key={group.name.toLocaleLowerCase()}>
-      <summary><span className="public-service-category-name">{group.name}</span><span className="public-service-provider-count">{group.providerCount} {group.providerCount === 1 ? "mtoa huduma" : "watoa huduma"}</span><span className="public-service-category-arrow" aria-hidden="true">⌄</span></summary>
+      <summary>
+        <span className="public-service-category-name">{group.name}</span>
+        <span className="public-service-category-price">{group.hasPriceRange ? `Kuanzia ${formatTzs(group.startingPrice)}` : formatTzs(group.startingPrice)}</span>
+        <span className="public-service-provider-count">{group.providerCount} {group.providerCount === 1 ? "mtoa huduma" : "watoa huduma"}</span>
+        <span className="public-service-category-arrow" aria-hidden="true">⌄</span>
+      </summary>
       <div className="public-service-providers">{group.offers.map((offer, index) => (
         <article className="public-service-provider" key={`${offer.expert.userId}-${offer.name}-${index}`}>
           <div className="public-service-provider-identity">

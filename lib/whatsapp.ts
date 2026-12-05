@@ -1,5 +1,5 @@
-/** Build a direct WhatsApp chat URL from an expert's saved phone number. */
-export function getWhatsAppUrl(phone: string | null | undefined): string | null {
+/** Normalize expert phone numbers to WhatsApp's international digits-only format. */
+export function normalizeWhatsAppPhone(phone: string | null | undefined): string | null {
   if (!phone?.trim()) return null;
 
   let digits = phone.replace(/\D/g, "");
@@ -16,5 +16,19 @@ export function getWhatsAppUrl(phone: string | null | undefined): string | null 
   }
 
   if (digits.length < 8 || digits.length > 15) return null;
-  return `https://wa.me/${digits}`;
+  return digits;
+}
+
+/** Build an HTTPS WhatsApp chat URL for links that may use WhatsApp Web. */
+export function getWhatsAppUrl(phone: string | null | undefined): string | null {
+  const digits = normalizeWhatsAppPhone(phone);
+  return digits ? `https://wa.me/${digits}` : null;
+}
+
+/** Build a native-app deep link; it intentionally does not fall back to WhatsApp Web. */
+export function getWhatsAppAppUrl(phone: string | null | undefined, message?: string): string | null {
+  const digits = normalizeWhatsAppPhone(phone);
+  if (!digits) return null;
+  const text = message ? `&text=${encodeURIComponent(message)}` : "";
+  return `whatsapp://send?phone=${digits}${text}`;
 }

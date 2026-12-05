@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
-import { getWhatsAppUrl } from "../../lib/whatsapp";
+import { getWhatsAppAppUrl } from "../../lib/whatsapp";
 import { formatTzs } from "../experts/data";
 
 export type ServiceRequestOffer = {
@@ -35,6 +35,8 @@ export default function ServiceRequestForm({ offer, onClose }: { offer: ServiceR
       return;
     }
 
+    // Open a window synchronously while the browser still has the user's click gesture.
+    // It is redirected to a whatsapp:// deep link after the protected phone lookup completes.
     const whatsappWindow = window.open("about:blank", "_blank");
     if (!whatsappWindow) {
       setError("Ruhusu dirisha jipya kufunguka ili kuendelea na WhatsApp.");
@@ -64,8 +66,6 @@ export default function ServiceRequestForm({ offer, onClose }: { offer: ServiceR
         throw new Error("Mtaalamu amebadilisha maswali ya fomu hii. Funga fomu, pakia ukurasa upya, kisha ujaribu tena.");
       }
 
-      const whatsappUrl = getWhatsAppUrl(contact.expert_phone);
-      if (!whatsappUrl) throw new Error("Namba ya WhatsApp ya mtaalamu haijaandikwa kwa muundo sahihi.");
       const expertName = typeof contact.expert_name === "string" && contact.expert_name.trim() ? contact.expert_name : offer.expertName;
       const lines = [
         "OMBI LA HUDUMA — KALO ONLINE EXPERTS",
@@ -83,7 +83,10 @@ export default function ServiceRequestForm({ offer, onClose }: { offer: ServiceR
         "MAJIBU YA FOMU",
         ...questions.flatMap((question, index) => [`${index + 1}. ${question}`, `Jibu: ${answers[index]}`]),
       ];
-      whatsappWindow.location.href = `${whatsappUrl}?text=${encodeURIComponent(lines.join("\n"))}`;
+      const whatsappUrl = getWhatsAppAppUrl(contact.expert_phone, lines.join("\n"));
+      if (!whatsappUrl) throw new Error("Namba ya WhatsApp ya mtaalamu haijaandikwa kwa muundo sahihi.");
+
+      whatsappWindow.location.href = whatsappUrl;
       onClose();
     } catch (cause) {
       whatsappWindow.close();
@@ -108,7 +111,7 @@ export default function ServiceRequestForm({ offer, onClose }: { offer: ServiceR
             <label key={`${question}-${index}`}>{question}<textarea name={`answer_${index}`} rows={3} maxLength={1500} required /></label>
           ))}
           {error && <p className="service-request-error" role="alert">{error}</p>}
-          <p className="service-request-note">Ujumbe wenye majibu yako utafunguka kwenye WhatsApp ya mtaalamu. Utabonyeza “Send” ndani ya WhatsApp ili kuutuma.</p>
+          <p className="service-request-note">WhatsApp itafunguka moja kwa moja ikiwa app imesakinishwa kwenye kifaa chako. Ukiiona app, bonyeza “Send” ili kutuma ujumbe; kama haifunguki, hakikisha WhatsApp imesakinishwa na umeingia.</p>
           <button className="service-request-submit" type="submit" disabled={sending}>{sending ? "Inaandaa WhatsApp…" : "Tuma kupitia WhatsApp"}</button>
         </form>
       </section>
