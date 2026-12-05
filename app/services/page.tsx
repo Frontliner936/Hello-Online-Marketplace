@@ -67,7 +67,15 @@ export default function ServicesPage() {
       <summary><span className="public-service-category-name">{group.name}</span><span className="public-service-provider-count">{group.providerCount} {group.providerCount === 1 ? "mtoa huduma" : "watoa huduma"}</span><span className="public-service-category-arrow" aria-hidden="true">⌄</span></summary>
       <div className="public-service-providers">{group.offers.map((offer, index) => (
         <article className="public-service-provider" key={`${offer.expert.userId}-${offer.name}-${index}`}>
-          <div className="public-service-provider-identity"><span className="public-service-provider-label">MTOA HUDUMA</span><a href={`/experts/${offer.expert.userId}`}>{offer.expert.name} ↗</a>{offer.expert.phone ? <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a> : <span className="public-service-no-phone">Namba haijawekwa</span>}</div>
+          <div className="public-service-provider-identity">
+            <span className="public-service-provider-label">MTOA HUDUMA</span>
+            <a href={`/experts/${offer.expert.userId}`}>{offer.expert.name} ↗</a>
+            {offer.expert.canViewContacts
+              ? offer.expert.phone
+                ? <a className="public-service-contact" href={`tel:${offer.expert.phone}`}>Piga: {offer.expert.phone}</a>
+                : <span className="public-service-no-phone">Namba haijawekwa</span>
+              : <span className="public-service-no-phone">Phone and email are visible to registered experts.</span>}
+          </div>
           <div className="public-service-provider-terms"><span><small>BEI</small><strong>{formatTzs(offer.price)}</strong></span><span><small>MUDA WA KUKAMILISHA</small><strong>{offer.within ? `Within ${offer.within}` : "Muda haujawekwa"}</strong></span></div>
         </article>
       ))}</div>
@@ -84,21 +92,14 @@ export default function ServicesPage() {
         <span className="directory-hero-mark" aria-hidden="true">K</span>
         <span className="directory-kicker">LIVE OFFERS FROM REGISTERED EXPERTS</span>
         <h1>TAZAMA HUDUMA ZOTE</h1>
-        <p>Browse services and teaching offers shared by registered experts, compare their prices, and contact the expert directly.</p>
+        <p>Browse services and teaching offers shared by registered experts, compare their prices, and open an expert profile. Contact details are shown to registered experts.</p>
         <div className="directory-total">{loading ? "Loading offers…" : `${offers.length} offer${offers.length === 1 ? "" : "s"}`}</div>
       </section>
       <section className="directory-list">
-        <div className="directory-list-heading"><div><span className="directory-kicker">SERVICES & PRICES</span><h2>Choose an offer</h2></div><a className="directory-outline-btn" href="/expert-login">JIUNGE KAMA MTOA HUDUMA</a></div>
+        <div className="directory-list-heading"><div><span className="directory-kicker">SERVICES & PRICES</span><h2>Choose an offer</h2></div><a className="directory-outline-btn" href="/expert-login?mode=signin">INGIA MTOA HUDUMA</a></div>
         {!loading && !error && offers.length > 0 && <div className="public-services-search-wrap">
           <label className="public-services-search-label" htmlFor="public-services-search">TAFUTA HUDUMA</label>
-          <input
-            className="public-services-search"
-            id="public-services-search"
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Tafuta huduma, bei au jina la mtoa huduma…"
-          />
+          <input className="public-services-search" id="public-services-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Tafuta huduma, bei au jina la mtoa huduma…" />
           <span className="public-services-search-count" aria-live="polite">Inaonyesha {filteredOffers.length} kati ya {offers.length} huduma</span>
         </div>}
         {loading && <div className="directory-state" role="status">Loading registered experts’ offers…</div>}
